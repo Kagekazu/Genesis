@@ -12,49 +12,86 @@ namespace Genesis;
 public static class Widgets
 {
     private static readonly Dictionary<uint, float> Eased = [];
+    private static readonly Dictionary<uint, float> RowHeights = [];
     private static float Inset { get; set; }
 
     private static float Scale => ImGuiHelpers.GlobalScale;
 
     public static float Available => ImGui.GetContentRegionAvail().X - Inset;
 
-    // Cards can't be nested: ImGui allows only one split of a window's draw list at a time.
-    public static CardScope Card(string? title = null) => new(title);
+    public static float CardPadding => 12f * Scale;
 
-    public static bool SwitchRow(string label, ref bool value, string? help = null, string? warning = null)
+    public static float CardGap => 8f * Scale;
+
+    // Cards can't be nested: ImGui allows only one split of a window's draw list at a time.
+    public static CardScope Card(string? title = null, bool highlighted = false) => new(title, highlighted);
+
+    // Cards next to each other, each as tall as the tallest one was in the last frame.
+    public static void CardRow(string id, params (float Width, bool Highlighted, Action Draw)[] cards)
+    {
+        var key = ImGui.GetID(id);
+        var minHeight = RowHeights.GetValueOrDefault(key);
+        var start = ImGui.GetCursorPos();
+        var left = start.X;
+        var bottom = start.Y;
+        var tallest = 0f;
+        for (var index = 0; index < cards.Length; index++)
+        {
+            var (width, highlighted, draw) = cards[index];
+            using var cardId = ImRaii.PushId($"{id}{index}");
+            ImGui.SetCursorPos(new Vector2(left, start.Y));
+            var card = new CardScope(null, highlighted, width, minHeight);
+            using (card)
+            {
+                draw();
+            }
+
+            tallest = Math.Max(tallest, card.Height);
+            bottom = Math.Max(bottom, ImGui.GetCursorPosY());
+            left += width + CardGap;
+        }
+
+        RowHeights[key] = tallest;
+        ImGui.SetCursorPos(start with { Y = bottom - ImGui.GetStyle().ItemSpacing.Y });
+        ImGui.Dummy(Vector2.Zero);
+    }
+
+    public static void SettingRow(string label, Vector2 controlSize, Action control, string? help = null) =>
+        SettingRow(label, controlSize, _ =>
+        {
+            control();
+            return false;
+        }, help);
+
+    public static bool SwitchRow(string label, ref bool value, string? help = null, string? warning = null, string? disabledHelp = null)
     {
         var on = value;
         var size = new Vector2(34f, 20f) * Scale;
-        var changed = SettingRow(label, size, labelClicked => Toggle(size, on) || labelClicked, help, warning);
+        var changed = SettingRow(label, size, labelClicked => Toggle(size, on) || labelClicked, help, warning, disabledHelp);
         value ^= changed;
         return changed;
     }
 
-    public static bool NumberRow(string label, ref int value, int min, int max, int step = 1, string format = "%d", string? help = null)
+    public static bool NumberRow(
+        string label, ref int value, int min, int max, int step = 1, string format = "%d", string? help = null, string? disabledHelp = null)
     {
         var number = value;
-        var button = ImGui.GetFrameHeight();
-        var gap = 2f * Scale;
-        var word = format.Contains('%', StringComparison.Ordinal) ? 0f : ImGui.CalcTextSize(format).X;
-        var field = Math.Max(ImGui.CalcTextSize("00000").X, word) + (ImGui.GetStyle().FramePadding.X * 2f);
-        SettingRow(label, new Vector2((button + gap) * 2f + field, button), _ =>
-        {
-            if (StepButton("-", button, number > min))
-            {
-                number -= step;
-            }
+        NumberRow(
+            label, format, number > min, number < max, direction => number += direction * step,
+            () => ImGui.DragInt("##value", ref number, 0.2f, min, max, format, ImGuiSliderFlags.AlwaysClamp), help, disabledHelp);
+        number = Math.Clamp(number, min, max);
+        var changed = number != value;
+        value = number;
+        return changed;
+    }
 
-            ImGui.SameLine(0f, gap);
-            ImGui.SetNextItemWidth(field);
-            ImGui.DragInt("##value", ref number, 0.2f, min, max, format, ImGuiSliderFlags.AlwaysClamp);
-            ImGui.SameLine(0f, gap);
-            if (StepButton("+", button, number < max))
-            {
-                number += step;
-            }
-
-            return false;
-        }, help);
+    public static bool NumberRow(
+        string label, ref float value, float min, float max, float step, string format, string? help = null, string? disabledHelp = null)
+    {
+        var number = value;
+        NumberRow(
+            label, format, number > min, number < max, direction => number += direction * step,
+            () => ImGui.DragFloat("##value", ref number, 0.2f * step, min, max, format, ImGuiSliderFlags.AlwaysClamp), help, disabledHelp);
         number = Math.Clamp(number, min, max);
         var changed = number != value;
         value = number;
@@ -62,20 +99,20 @@ public static class Widgets
     }
 
     // A combo cuts its picked value off instead of wrapping it, so one that doesn't fit beside the label goes below it.
-    public static void ComboRow(string label, string preview, Action options, string? help = null)
+    public static void ComboRow(string label, string preview, Action options, string? help = null, string? disabledHelp = null)
     {
         var height = ImGui.GetFrameHeight();
         var needed = ImGui.CalcTextSize(preview).X + height + (ImGui.GetStyle().FramePadding.X * 2f);
         var width = Math.Max(needed, Math.Min(280f * Scale, Available * 0.5f));
         if (width <= Available * 0.6f)
         {
-            SettingRow(label, new Vector2(width, height), _ => Combo(width), help);
+            SettingRow(label, new Vector2(width, height), _ => Combo(width), help, null, disabledHelp);
             return;
         }
 
         using var id = ImRaii.PushId(label);
         ImGui.TextWrapped(label);
-        HelpMarker(help);
+        HelpMarker(help, disabledHelp);
         Combo(Available);
 
         bool Combo(float comboWidth)
@@ -91,28 +128,30 @@ public static class Widgets
         }
     }
 
-    public static void HelpMarker(string? text)
+    public static void HelpMarker(string? text, string? disabledText = null)
     {
         if (text is null)
         {
             return;
         }
 
-        var hovered = ImGui.IsItemHovered();
+        var enabled = ImGui.IsItemHovered();
+        var hovered = ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled);
         ImGui.SameLine(0f, ImGui.GetStyle().ItemInnerSpacing.X);
         using (ImRaii.PushFont(UiBuilder.IconFont))
         {
             ImGui.TextColored(Theme.Colors.Muted, FontAwesomeIcon.QuestionCircle.ToIconString());
         }
 
-        if (!hovered && !ImGui.IsItemHovered())
+        enabled |= ImGui.IsItemHovered();
+        if (!hovered && !ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
         {
             return;
         }
 
         using var tooltip = ImRaii.Tooltip();
         ImGui.PushTextWrapPos(ImGui.GetFontSize() * 26f);
-        ImGui.TextUnformatted(text);
+        ImGui.TextUnformatted(enabled ? text : disabledText ?? text);
         ImGui.PopTextWrapPos();
     }
 
@@ -127,6 +166,29 @@ public static class Widgets
         {
             var filled = Math.Max(size.Y, width * Math.Min(fraction, 1f));
             drawList.AddRectFilled(pos, pos + size with { X = filled }, ToU32(color), size.Y / 2f);
+        }
+    }
+
+    public static void IconTile(FontAwesomeIcon icon, float size, bool active = false)
+    {
+        var pos = ImGui.GetCursorScreenPos();
+        ImGui.Dummy(new Vector2(size));
+        DrawIconTile(icon, pos, size, active ? 1f : 0f);
+    }
+
+    public static void DrawIconTile(FontAwesomeIcon icon, Vector2 pos, float size, float active)
+    {
+        var colors = Theme.Colors;
+        var drawList = ImGui.GetWindowDrawList();
+        drawList.AddRectFilled(pos, pos + new Vector2(size), ToU32(colors.Accent.Main with { W = 0.14f + (0.86f * active) }), size / 4f);
+        var glyph = icon.ToIconString();
+        using (ImRaii.PushFont(UiBuilder.IconFont))
+        {
+            var fontSize = Math.Min(ImGui.GetFontSize(), size * 0.55f);
+            var glyphSize = ImGui.CalcTextSize(glyph) * (fontSize / ImGui.GetFontSize());
+            drawList.AddText(
+                UiBuilder.IconFont, fontSize, pos + ((new Vector2(size) - glyphSize) / 2f),
+                ToU32(Vector4.Lerp(colors.Accent.Bright, colors.OnAccent, active)), glyph);
         }
     }
 
@@ -249,7 +311,35 @@ public static class Widgets
         ImGui.GetWindowDrawList().AddRectFilled(min with { Y = max.Y - (2f * Scale) }, max, ToU32(Theme.Colors.Accent.Main));
     }
 
-    private static bool SettingRow(string label, Vector2 controlSize, Func<bool, bool> control, string? help, string? warning = null)
+    private static void NumberRow(
+        string label, string format, bool canLower, bool canRaise, Action<int> move, Action drag, string? help, string? disabledHelp)
+    {
+        var button = ImGui.GetFrameHeight();
+        var gap = 2f * Scale;
+        var word = format.Contains('%', StringComparison.Ordinal) ? 0f : ImGui.CalcTextSize(format).X;
+        var field = Math.Max(ImGui.CalcTextSize("00000").X, word) + (ImGui.GetStyle().FramePadding.X * 2f);
+        SettingRow(label, new Vector2((button + gap) * 2f + field, button), _ =>
+        {
+            if (StepButton("-", button, canLower))
+            {
+                move(-1);
+            }
+
+            ImGui.SameLine(0f, gap);
+            ImGui.SetNextItemWidth(field);
+            drag();
+            ImGui.SameLine(0f, gap);
+            if (StepButton("+", button, canRaise))
+            {
+                move(1);
+            }
+
+            return false;
+        }, help, null, disabledHelp);
+    }
+
+    private static bool SettingRow(
+        string label, Vector2 controlSize, Func<bool, bool> control, string? help, string? warning = null, string? disabledHelp = null)
     {
         using var id = ImRaii.PushId(label);
         var start = ImGui.GetCursorPos();
@@ -264,7 +354,7 @@ public static class Widgets
         ImGui.TextUnformatted(label);
         ImGui.PopTextWrapPos();
         var labelClicked = ImGui.IsItemClicked();
-        HelpMarker(help);
+        HelpMarker(help, disabledHelp);
 
         ImGui.SetCursorPos(new Vector2(start.X + available - controlSize.X, start.Y + ((height - controlSize.Y) / 2f)));
         var changed = control(labelClicked);
@@ -330,22 +420,29 @@ public static class Widgets
     {
         private readonly Vector2 min;
         private readonly float width;
-        private readonly float padding = 12f * Scale;
+        private readonly float minHeight;
+        private readonly float outerInset = Inset;
+        private readonly bool highlighted;
+        private readonly float padding = CardPadding;
 
-        internal CardScope(string? title)
+        internal float Height { get; private set; }
+
+        internal CardScope(string? title, bool highlighted = false, float? fixedWidth = null, float minHeight = 0f)
         {
+            this.highlighted = highlighted;
+            this.minHeight = minHeight;
             min = ImGui.GetCursorScreenPos();
-            width = Available;
+            width = fixedWidth ?? Available;
             var drawList = ImGui.GetWindowDrawList();
             drawList.ChannelsSplit(2);
             drawList.ChannelsSetCurrent(1);
             ImGui.SetCursorScreenPos(min + new Vector2(padding));
             ImGui.BeginGroup();
-            Inset = padding;
+            Inset = ImGui.GetContentRegionAvail().X - width + (padding * 2f);
             ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + width - (padding * 2f));
             if (title is not null)
             {
-                ImGui.TextColored(Theme.Colors.Accent.Heading, title);
+                ImGui.TextColored(highlighted ? Theme.Colors.Accent.Bright : Theme.Colors.Accent.Heading, title);
                 ImGui.Spacing();
             }
         }
@@ -353,9 +450,10 @@ public static class Widgets
         public void Dispose()
         {
             ImGui.PopTextWrapPos();
-            Inset = 0f;
+            Inset = outerInset;
             ImGui.EndGroup();
-            var max = new Vector2(min.X + width, ImGui.GetItemRectMax().Y + padding);
+            Height = ImGui.GetItemRectMax().Y + padding - min.Y;
+            var max = min + new Vector2(width, Math.Max(Height, minHeight));
             var drawList = ImGui.GetWindowDrawList();
             drawList.ChannelsSetCurrent(0);
             var rounding = 8f * Scale;
@@ -370,7 +468,7 @@ public static class Widgets
             }
 
             drawList.AddRectFilled(min, max, ToU32(Theme.Colors.Panel), rounding);
-            drawList.AddRect(min, max, ToU32(Theme.Colors.PanelBorder), rounding);
+            drawList.AddRect(min, max, ToU32(highlighted ? Theme.Colors.Accent.Bright : Theme.Colors.PanelBorder), rounding);
             drawList.ChannelsMerge();
             ImGui.SetCursorScreenPos(new Vector2(min.X, max.Y));
             ImGui.Dummy(new Vector2(width, 5f * Scale));

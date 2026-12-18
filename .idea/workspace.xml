@@ -31,23 +31,23 @@
   <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="true" />
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.000426397383239" />
-      <entry key="S2" value="1.286671857015218" />
-      <entry key="S5" value="2.553795652133526" />
-      <entry key="S10" value="4.3411703108230535" />
-      <entry key="S30" value="7.275300284077486" />
-      <entry key="S60" value="8.485127694594581" />
-      <entry key="M2" value="9.19940133522124" />
-      <entry key="M5" value="9.668675137700749" />
-      <entry key="M10" value="9.832425659819034" />
-      <entry key="M15" value="9.88785399519985" />
-      <entry key="M30" value="9.943710867122478" />
-      <entry key="H1" value="9.971801166826936" />
-      <entry key="H2" value="9.98588698734774" />
-      <entry key="H4" value="9.992940090977278" />
-      <entry key="D1" value="9.99882287558676" />
-      <entry key="W1" value="9.999831827784002" />
+      <entry key="MS100" value="1.0000000000007017" />
+      <entry key="MS500" value="1.0069121031384274" />
+      <entry key="S2" value="1.704591369224274" />
+      <entry key="S5" value="3.439020013463207" />
+      <entry key="S10" value="5.627894847036054" />
+      <entry key="S30" value="9.344823466426364" />
+      <entry key="S60" value="10.944419698720138" />
+      <entry key="M2" value="11.906570216555266" />
+      <entry key="M5" value="12.545604428078853" />
+      <entry key="M10" value="12.769851373262304" />
+      <entry key="M15" value="12.845903135085221" />
+      <entry key="M30" value="12.922617138823295" />
+      <entry key="H1" value="12.961224546009717" />
+      <entry key="H2" value="12.980591214884361" />
+      <entry key="H4" value="12.990290336363097" />
+      <entry key="D1" value="12.998380990076305" />
+      <entry key="W1" value="12.99976869491831" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -69,23 +69,23 @@
       <entry key="W1" value="0.0" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.89753662904325E-16" />
-      <entry key="MS500" value="9.293580242827916E-4" />
-      <entry key="S2" value="0.34668557261537797" />
-      <entry key="S5" value="1.7826957547041982" />
-      <entry key="S10" value="3.765923078975837" />
-      <entry key="S30" value="6.997427911001231" />
-      <entry key="S60" value="8.329853387999623" />
-      <entry key="M2" value="9.117064114590946" />
-      <entry key="M5" value="9.634521853532004" />
-      <entry key="M10" value="9.815137876991285" />
-      <entry key="M15" value="9.87628126781929" />
-      <entry key="M30" value="9.937900577318814" />
-      <entry key="H1" value="9.968890010822859" />
-      <entry key="H2" value="9.984429902856434" />
-      <entry key="H4" value="9.99221117164403" />
-      <entry key="D1" value="9.998701336618403" />
-      <entry key="W1" value="9.999814463790141" />
+      <entry key="MS100" value="2.8594744805191467E-11" />
+      <entry key="MS500" value="0.013025638360673032" />
+      <entry key="S2" value="0.8124193506797986" />
+      <entry key="S5" value="2.6481822123011964" />
+      <entry key="S10" value="4.994684000872253" />
+      <entry key="S30" value="9.017206059274265" />
+      <entry key="S60" value="10.757458781870596" />
+      <entry key="M2" value="11.80631248881682" />
+      <entry key="M5" value="12.50372697165169" />
+      <entry key="M10" value="12.748603588058542" />
+      <entry key="M15" value="12.831668239683752" />
+      <entry key="M30" value="12.915464578169669" />
+      <entry key="H1" value="12.95763943827014" />
+      <entry key="H2" value="12.978796447982452" />
+      <entry key="H4" value="12.989392398879735" />
+      <entry key="D1" value="12.998231256814313" />
+      <entry key="W1" value="12.999747302565378" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -110,7 +110,7 @@
     "last_opened_file_path": "D:/Dev Drive/Genesis",
     "nodejs_package_manager_path": "npm",
     "rider.solution.caches.last.open.build": "RD-263.9005.99",
-    "rider.solution.caches.last.open.time": "1797627394544"
+    "rider.solution.caches.last.open.time": "1797628135093"
   }
 }]]></component>
   <component name="TaskManager">
@@ -134,7 +134,8 @@
     <MESSAGE value="ignore" />
     <MESSAGE value="widgets" />
     <MESSAGE value="workspace" />
-    <option name="LAST_COMMIT_MESSAGE" value="workspace" />
+    <MESSAGE value="more widgets" />
+    <option name="LAST_COMMIT_MESSAGE" value="more widgets" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

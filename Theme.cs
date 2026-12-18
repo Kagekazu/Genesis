@@ -20,6 +20,8 @@ public sealed record Palette(
     Accent Accent, Vector4 OnAccent, Vector4 Text, Vector4 Muted, Vector4 Panel, Vector4 PanelBorder,
     Vector4 Control, Vector4 ControlHover, Vector4 ControlActive, Vector4 Track);
 
+public sealed record Look(Palette Colors, (ImGuiCol Col, Vector4 Color)[] Styles);
+
 public static class Theme
 {
     private static readonly Vector4 NavyDark = Rgb(0x0B, 0x12, 0x1E);
@@ -40,10 +42,12 @@ public static class Theme
 
     public static Palette Colors { get; private set; } = own;
 
-    public static void SetAccent(Accent accent)
+    public static void SetAccent(Accent accent) => SetLook(new(Own(accent), Styles(accent)));
+
+    public static void SetLook(Look look)
     {
-        own = Own(accent);
-        styles = Styles(accent);
+        own = look.Colors;
+        styles = look.Styles;
         Colors = own;
     }
 
