@@ -162,6 +162,75 @@ public static class Widgets
         return ImGui.Button(label);
     }
 
+    public static bool ChoiceButton(string label, bool selected, Vector4 text)
+    {
+        var accent = Theme.Colors.Accent.Main;
+        using var colors = ImRaii.PushColor(ImGuiCol.Button, selected ? accent with { W = 0.18f } : Theme.Colors.Panel)
+            .Push(ImGuiCol.Border, accent, selected)
+            .Push(ImGuiCol.Text, text);
+        return ImGui.Button(label);
+    }
+
+    public static float ChipWidth(string text) => ImGui.CalcTextSize(text).X + (18f * Scale);
+
+    public static void Chip(string text, Vector4 color)
+    {
+        var padding = ImGuiHelpers.ScaledVector2(9f, 2f);
+        var pos = ImGui.GetCursorScreenPos();
+        var size = ImGui.CalcTextSize(text) + (padding * 2f);
+        ImGui.Dummy(size);
+        var drawList = ImGui.GetWindowDrawList();
+        drawList.AddRectFilled(pos, pos + size, ToU32(color with { W = 0.16f }), size.Y / 2f);
+        drawList.AddText(pos + padding, ToU32(color), text);
+    }
+
+    // Draws only the row; the caller puts its content on top and sets the cursor back.
+    public static bool ListRow(string id, float height, bool selected)
+    {
+        var pos = ImGui.GetCursorScreenPos();
+        var size = new Vector2(Available, height);
+        var clicked = ImGui.InvisibleButton(id, size);
+        var hover = Ease(id, ImGui.IsItemHovered());
+        var alpha = selected ? 0.18f : 0.08f * hover;
+        ImGui.GetWindowDrawList().AddRectFilled(pos, pos + size, ToU32(Theme.Colors.Accent.Main with { W = alpha }), 6f * Scale);
+        return clicked;
+    }
+
+    // Side by side, or below each other once a column would be narrower than minWidth.
+    public static void Columns(float minWidth, params Action[] columns)
+    {
+        var gap = 20f * Scale;
+        var width = (Available - (gap * (columns.Length - 1))) / columns.Length;
+        if (width < minWidth * Scale)
+        {
+            foreach (var column in columns)
+            {
+                column();
+            }
+
+            return;
+        }
+
+        var start = ImGui.GetCursorPos();
+        var bottom = start.Y;
+        var outer = Inset;
+        for (var index = 0; index < columns.Length; index++)
+        {
+            ImGui.SetCursorPos(start + new Vector2(index * (width + gap), 0f));
+            ImGui.BeginGroup();
+            Inset = ImGui.GetContentRegionAvail().X - width;
+            ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + width);
+            columns[index]();
+            ImGui.PopTextWrapPos();
+            ImGui.EndGroup();
+            bottom = Math.Max(bottom, ImGui.GetCursorPosY());
+        }
+
+        Inset = outer;
+        ImGui.SetCursorPos(start with { Y = bottom });
+        ImGui.Dummy(Vector2.Zero);
+    }
+
     public static void TabUnderline()
     {
         var min = ImGui.GetItemRectMin();
