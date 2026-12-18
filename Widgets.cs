@@ -231,6 +231,17 @@ public static class Widgets
         ImGui.Dummy(Vector2.Zero);
     }
 
+    public static ImRaii.TabItemDisposable Tab(string label)
+    {
+        var tab = ImRaii.TabItem(label);
+        if (tab)
+        {
+            TabUnderline();
+        }
+
+        return tab;
+    }
+
     public static void TabUnderline()
     {
         var min = ImGui.GetItemRectMin();
