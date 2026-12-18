@@ -20,7 +20,7 @@ public sealed record Palette(
     Accent Accent, Vector4 OnAccent, Vector4 Text, Vector4 Muted, Vector4 Panel, Vector4 PanelBorder,
     Vector4 Control, Vector4 ControlHover, Vector4 ControlActive, Vector4 Track);
 
-public sealed record Look(Palette Colors, (ImGuiCol Col, Vector4 Color)[] Styles);
+public sealed record Look(Palette Colors, (ImGuiCol Col, Vector4 Color)[] Styles, (ImGuiStyleVar Var, float Value)[]? Vars = null);
 
 public static class Theme
 {
@@ -35,6 +35,7 @@ public static class Theme
 
     private static Palette own = Own(Accent.Gold);
     private static (ImGuiCol Col, Vector4 Color)[] styles = Styles(Accent.Gold);
+    private static (ImGuiStyleVar Var, float Value)[] vars = [];
     private static int pushedColors;
     private static int pushedVars;
 
@@ -48,6 +49,7 @@ public static class Theme
     {
         own = look.Colors;
         styles = look.Styles;
+        vars = look.Vars ?? [];
         Colors = own;
     }
 
@@ -76,6 +78,10 @@ public static class Theme
         ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, ImGuiHelpers.ScaledVector2(6f, 4f));
         ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, ImGuiHelpers.ScaledVector2(7f, 5f));
         pushedVars += 3;
+        foreach (var (styleVar, value) in vars)
+        {
+            PushVar(styleVar, value);
+        }
     }
 
     // Pops what Push really pushed: the Dalamud theme switch can be clicked between the two.
@@ -151,8 +157,8 @@ public static class Theme
         (ImGuiCol.ResizeGripActive, accent.Bright),
         (ImGuiCol.PlotLines, accent.Main),
         (ImGuiCol.PlotLinesHovered, accent.Bright),
-        (ImGuiCol.PlotHistogram, accent.Main),
-        (ImGuiCol.PlotHistogramHovered, accent.Bright),
+        (ImGuiCol.PlotHistogram, accent.Dark),
+        (ImGuiCol.PlotHistogramHovered, accent.Main),
         (ImGuiCol.TableHeaderBg, NavyRaised),
         (ImGuiCol.TableBorderStrong, accent.Dark with { W = 0.60f }),
         (ImGuiCol.TableBorderLight, accent.Dark with { W = 0.30f }),

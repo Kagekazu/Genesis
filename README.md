@@ -14,6 +14,8 @@ git submodule add https://github.com/Kagekazu/Genesis Genesis
 - `Widgets.CardRow` puts cards next to each other at the same height.
 - `Theme.SetAccent` changes the accent colour; gold is the default.
 - `Theme.SetLook(Puni.Look)` uses the Puni.sh greys and coral, for plugins on the Puni.sh main repo.
+- `Theme.SetLook(SaucyLook.Look)` uses Saucy's own purple and gold.
+- `Widgets.Fit` keeps tables and other full-width controls inside a card.
 - `Theme.UseDalamudTheme` takes every colour from the player's own Dalamud theme.
 
 Design ideas from the Underlings V2 UI by Knightmore (no code copied).

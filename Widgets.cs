@@ -17,6 +17,8 @@ public static class Widgets
 
     private static float Scale => ImGuiHelpers.GlobalScale;
 
+    private static Vector2 SwitchSize => new Vector2(34f, 20f) * Scale;
+
     public static float Available => ImGui.GetContentRegionAvail().X - Inset;
 
     public static float CardPadding => 12f * Scale;
@@ -63,11 +65,44 @@ public static class Widgets
             return false;
         }, help);
 
+    // A one-column table stops full-width controls (tables, separators, -1 widths) at the card's right edge.
+    public static void Fit(string id, Action content)
+    {
+        var outer = Inset;
+        var padding = ImRaii.PushStyle(ImGuiStyleVar.CellPadding, Vector2.Zero);
+        using var table = ImRaii.Table(id, 1, ImGuiTableFlags.NoSavedSettings, new Vector2(Available, 0f));
+        padding.Dispose();
+        if (!table)
+        {
+            return;
+        }
+
+        ImGui.TableNextColumn();
+        Inset = 0f;
+        ImGui.PushTextWrapPos(-1f);
+        try
+        {
+            content();
+        }
+        finally
+        {
+            ImGui.PopTextWrapPos();
+            Inset = outer;
+        }
+    }
+
+    public static bool Switch(string id, ref bool value)
+    {
+        using var pushed = ImRaii.PushId(id);
+        var clicked = Toggle(SwitchSize, value);
+        value ^= clicked;
+        return clicked;
+    }
+
     public static bool SwitchRow(string label, ref bool value, string? help = null, string? warning = null, string? disabledHelp = null)
     {
         var on = value;
-        var size = new Vector2(34f, 20f) * Scale;
-        var changed = SettingRow(label, size, labelClicked => Toggle(size, on) || labelClicked, help, warning, disabledHelp);
+        var changed = SettingRow(label, SwitchSize, labelClicked => Toggle(SwitchSize, on) || labelClicked, help, warning, disabledHelp);
         value ^= changed;
         return changed;
     }
