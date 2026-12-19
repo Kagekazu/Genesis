@@ -28,7 +28,7 @@ public static class SaucyLook
         return new(
             new(new(gold, goldBright, goldSoft, goldBright), darkest, text, muted, panel, goldSoft, control, controlHover, controlActive, controlActive),
             [
-                (ImGuiCol.Text, text),
+                (ImGuiCol.Text, goldBright),
                 (ImGuiCol.TextDisabled, muted),
                 (ImGuiCol.TextSelectedBg, pink),
                 (ImGuiCol.WindowBg, window),
