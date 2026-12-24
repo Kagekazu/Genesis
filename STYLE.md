@@ -4,7 +4,7 @@
 
 ## The three themes
 
-Every plugin lets the user choose: **Kage** (the default), **Dalamud** (the user's Dalamud colors) or **Punish** (the Puni.sh look: warm greys, one orange accent, as flat and quiet as Kage). Plugins on the Puni.sh main repo start with Punish. `Theme.SetPunishLook` gives a plugin its own Punish look (Saucy keeps its purple and gold), or none with `null` (Tidy Chat, which is not on the Puni.sh repo).
+Every plugin lets the user choose: **Kage** (the default) or **Dalamud** (the user's Dalamud colors). A plugin can offer a third look, or leave it out.
 
 ```csharp
 Theme.Choice = config.Theme;      // when the plugin starts; config.Theme is a ThemeChoice
@@ -18,7 +18,7 @@ if (Widgets.ThemeRow())           // in the settings window
 
 `Widgets.ThemeDots()` is the same choice as three dots, for the right end of a tab row. Reserve `Widgets.ThemeDotsWidth` for it.
 
-Always take colors from `Theme.Colors`, never from `Trio` or `Puni`, or they won't follow the choice.
+Always take colors from `Theme.Colors`, never from a palette directly, or they won't follow the choice.
 
 ## The three colors
 
@@ -33,12 +33,12 @@ The shares are about visual weight, not measured pixels.
 
 ## Every plugin its own center
 
-Reliquary is the example to follow. What makes it feel finished is not the colors but the job and stage grid: no other plugin could have it.
+What makes a plugin feel finished is not the colors but a main view that no other plugin could have.
 
 1. **Start with the one thing only this plugin does**, and make that the window. Not a grid of cards with an icon, a title and a switch: that is what makes a window look generated.
 2. **State before settings.** Show what is going on now, then what can be changed.
 3. **Click a thing, get its details below.** One main button there.
-4. **Misty grey with a tick is done, the accent is now, dark is not yet.** Use `done: true` on `Widgets.Block`. `Theme.Warning` and `Theme.Danger` are the same in every plugin, and only for those two things. Warning is yellow in Punish, because the accent there is orange.
+4. **Misty grey with a tick is done, the accent is now, dark is not yet.** Use `done: true` on `Widgets.Block`. `Theme.Warning` and `Theme.Danger` are the same in every plugin, and only for those two things. Warning turns yellow in a look with an orange accent.
 
 Text follows one rule, in every plugin:
 
@@ -50,18 +50,7 @@ Text follows one rule, in every plugin:
 
 Progress is a thin line under the text of a block, never a fill behind it.
 
-What each plugin is built around:
-
-| Plugin | Main view | Click something to |
-|---|---|---|
-| Reliquary | jobs and relic stages | see the step and do it |
-| QuickTransfer | which window is open, and which key | change that shortcut |
-| Saucy | the GATE schedule, with every game below it | start or stop that game |
-| Questionable | the quest as a path of steps | see what it is doing now |
-| BOCCHI | what is up in the zone, and how far along | see where it is going |
-| Tidy Chat | a preview of the chat, hidden lines crossed out | show or hide that kind of line |
-
-`Widgets.BlockGrid` and `Widgets.Block` are Reliquary's grid, `Widgets.Check` is a tick box for options inside a detail panel.
+`Widgets.BlockGrid` and `Widgets.Block` make a grid with one row per thing and one column per stage, `Widgets.Check` is a tick box for options inside a detail panel.
 
 ## Why these colors
 

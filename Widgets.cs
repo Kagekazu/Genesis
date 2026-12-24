@@ -147,7 +147,7 @@ public static class Widgets
         drawList.AddLine(bend, min + new Vector2(size * 0.78f, size * 0.28f), ToU32(color), 2f * Scale);
     }
 
-    // Reliquary's grid: one row per thing, one column per stage, each cell a Block. drawRow gets the row and its height,
+    // One row per thing, one column per stage, each cell a Block. drawRow gets the row and its height,
     // starts in the first column and calls ImGui.TableNextColumn before each cell. A second line in a column name is muted.
     public static void BlockGrid(string id, float firstWidth, IReadOnlyList<string> columns, int rows, Action<int, float> drawRow, float lastWidth = 0f, int selectedColumn = -1, float minColumnWidth = 0f)
     {

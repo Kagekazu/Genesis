@@ -3,7 +3,7 @@ using Dalamud.Bindings.ImGui;
 
 namespace Genesis;
 
-// The Puni.sh main repo look: warm greys with an orange accent.
+// Warm greys with an orange accent.
 public static class Puni
 {
     public static readonly Accent Accent = new(
