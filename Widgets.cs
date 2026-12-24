@@ -215,7 +215,9 @@ public static class Widgets
     {
         var colors = Theme.Colors;
         var drawList = ImGui.GetWindowDrawList();
-        drawList.AddRectFilled(pos, pos + new Vector2(size), ToU32(colors.Accent.Main with { W = 0.14f + (0.86f * active) }), size / 4f);
+        var idle = Theme.Quiet ? colors.Control : colors.Accent.Main with { W = 0.14f };
+        var idleGlyph = Theme.Quiet ? colors.Text : colors.Accent.Bright;
+        drawList.AddRectFilled(pos, pos + new Vector2(size), ToU32(Vector4.Lerp(idle, colors.Accent.Main, active)), size / 4f);
         var glyph = icon.ToIconString();
         using (ImRaii.PushFont(UiBuilder.IconFont))
         {
@@ -223,7 +225,7 @@ public static class Widgets
             var glyphSize = ImGui.CalcTextSize(glyph) * (fontSize / ImGui.GetFontSize());
             drawList.AddText(
                 UiBuilder.IconFont, fontSize, pos + ((new Vector2(size) - glyphSize) / 2f),
-                ToU32(Vector4.Lerp(colors.Accent.Bright, colors.OnAccent, active)), glyph);
+                ToU32(Vector4.Lerp(idleGlyph, colors.OnAccent, active)), glyph);
         }
     }
 
@@ -289,7 +291,8 @@ public static class Widgets
         var clicked = ImGui.InvisibleButton(id, size);
         var hover = Ease(id, ImGui.IsItemHovered());
         var alpha = selected ? 0.18f : 0.08f * hover;
-        ImGui.GetWindowDrawList().AddRectFilled(pos, pos + size, ToU32(Theme.Colors.Accent.Main with { W = alpha }), 6f * Scale);
+        var tint = Theme.Quiet && !selected ? Theme.Colors.Text : Theme.Colors.Accent.Main;
+        ImGui.GetWindowDrawList().AddRectFilled(pos, pos + size, ToU32(tint with { W = alpha }), 6f * Scale);
         return clicked;
     }
 
@@ -492,7 +495,7 @@ public static class Widgets
             var drawList = ImGui.GetWindowDrawList();
             drawList.ChannelsSetCurrent(0);
             var rounding = 8f * Scale;
-            if (!Theme.UseDalamudTheme)
+            if (!Theme.UseDalamudTheme && !Theme.Quiet)
             {
                 for (var layer = 5; layer >= 1; layer--)
                 {

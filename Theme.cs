@@ -20,7 +20,9 @@ public sealed record Palette(
     Accent Accent, Vector4 OnAccent, Vector4 Text, Vector4 Muted, Vector4 Panel, Vector4 PanelBorder,
     Vector4 Control, Vector4 ControlHover, Vector4 ControlActive, Vector4 Track);
 
-public sealed record Look(Palette Colors, (ImGuiCol Col, Vector4 Color)[] Styles, (ImGuiStyleVar Var, float Value)[]? Vars = null);
+// Quiet keeps the accent for what is on, selected or the main action: no card shadows, no tinted hovers or idle icons.
+public sealed record Look(
+    Palette Colors, (ImGuiCol Col, Vector4 Color)[] Styles, (ImGuiStyleVar Var, float Value)[]? Vars = null, bool Quiet = false);
 
 public static class Theme
 {
@@ -36,12 +38,15 @@ public static class Theme
     private static Palette own = Own(Accent.Gold);
     private static (ImGuiCol Col, Vector4 Color)[] styles = Styles(Accent.Gold);
     private static (ImGuiStyleVar Var, float Value)[] vars = [];
+    private static bool quiet;
     private static int pushedColors;
     private static int pushedVars;
 
     public static bool UseDalamudTheme { get; set; }
 
     public static Palette Colors { get; private set; } = own;
+
+    internal static bool Quiet => quiet && !UseDalamudTheme;
 
     public static void SetAccent(Accent accent) => SetLook(new(Own(accent), Styles(accent)));
 
@@ -50,6 +55,7 @@ public static class Theme
         own = look.Colors;
         styles = look.Styles;
         vars = look.Vars ?? [];
+        quiet = look.Quiet;
         Colors = own;
     }
 
