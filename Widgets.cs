@@ -148,7 +148,7 @@ public static class Widgets
 
     // Reliquary's grid: one row per thing, one column per stage, each cell a Block. drawRow gets the row and its height,
     // starts in the first column and calls ImGui.TableNextColumn before each cell.
-    public static void BlockGrid(string id, float firstWidth, IReadOnlyList<string> columns, int rows, Action<int, float> drawRow, float lastWidth = 0f)
+    public static void BlockGrid(string id, float firstWidth, IReadOnlyList<string> columns, int rows, Action<int, float> drawRow, float lastWidth = 0f, int selectedColumn = -1)
     {
         var padding = ImGui.GetStyle().CellPadding;
         var rowHeight = ImGui.GetFrameHeight();
@@ -191,12 +191,13 @@ public static class Widgets
 
         ImGui.TableNextRow();
         ImGui.TableNextColumn();
-        foreach (var column in columns)
+        for (var i = 0; i < columns.Count; i++)
         {
+            var column = columns[i];
             ImGui.TableNextColumn();
             var space = ImGui.GetContentRegionAvail().X - ImGui.CalcTextSize(column).X;
             ImGui.SetCursorPosX(ImGui.GetCursorPosX() + Math.Max(0f, space / 2f));
-            ImGui.TextColored(Theme.Colors.Muted, column);
+            ImGui.TextColored(i == selectedColumn ? Theme.Colors.Accent.Main : Theme.Colors.Muted, column);
         }
 
         for (var row = 0; row < rows; row++)
@@ -208,7 +209,8 @@ public static class Widgets
         }
     }
 
-    // A clickable cell as wide as its column. No color means nothing there yet; fraction fills it from the left.
+    // A clickable cell as wide as its column. No color means nothing going on. Fraction is a line under the text,
+    // not a fill behind it: accent text would not be readable on that.
     // Done is a misty grey with a tick in the accent, and ignores color and fraction.
     public static bool Block(string id, string text, float height, Vector4? color = null, float fraction = 0f, bool selected = false, bool done = false)
     {
@@ -220,11 +222,6 @@ public static class Widgets
         var drawList = ImGui.GetWindowDrawList();
         var fill = done ? colors.Text with { W = 0.2f } : color is { } tint ? tint with { W = 0.18f } : colors.Panel;
         drawList.AddRectFilled(min, max, ToU32(fill), rounding);
-        if (!done && fraction > 0f && color is { } full)
-        {
-            drawList.AddRectFilled(min, max with { X = min.X + ((max.X - min.X) * Math.Min(1f, fraction)) }, ToU32(full with { W = 0.35f }), rounding);
-        }
-
         if (ImGui.IsItemHovered())
         {
             drawList.AddRectFilled(min, max, ToU32(colors.ControlHover with { W = 0.4f }), rounding);
@@ -246,7 +243,17 @@ public static class Widgets
             return clicked;
         }
 
-        drawList.AddText((min + max - textSize) / 2f, ToU32(fraction > 0f ? colors.Text : color ?? colors.Muted), text);
+        var textPos = (min + max - textSize) / 2f;
+        if (fraction > 0f)
+        {
+            var from = new Vector2(min.X + (4f * Scale), max.Y - (5f * Scale));
+            var to = new Vector2(max.X - (4f * Scale), max.Y - (3f * Scale));
+            drawList.AddRectFilled(from, to, ToU32(colors.Control));
+            drawList.AddRectFilled(from, to with { X = from.X + ((to.X - from.X) * Math.Min(1f, fraction)) }, ToU32(color ?? colors.Muted));
+            textPos.Y -= 2f * Scale;
+        }
+
+        drawList.AddText(textPos, ToU32(color ?? colors.Muted), text);
         return clicked;
     }
 

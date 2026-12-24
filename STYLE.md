@@ -38,6 +38,16 @@ Reliquary is the example to follow. What makes it feel finished is not the color
 3. **Click a thing, get its details below.** One main button there.
 4. **Misty grey with a tick is done, the accent is now, dark is not yet.** Use `done: true` on `Widgets.Block`. `Theme.Warning` and `Theme.Danger` are the same in every plugin, and only for those two things.
 
+Text follows one rule, in every plugin:
+
+| Text | For |
+|---|---|
+| Accent | what is on now or selected, with its row and column name |
+| White | headings, values and normal buttons |
+| Grey | everything else, also other row and column names |
+
+Progress is a thin line under the text of a block, never a fill behind it.
+
 `Widgets.BlockGrid` and `Widgets.Block` are Reliquary's grid, `Widgets.Check` is a tick box for options inside a detail panel.
 
 ## Why these colors
