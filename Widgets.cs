@@ -359,8 +359,7 @@ public static class Widgets
         {
             foreach (var choice in Enum.GetValues<ThemeChoice>())
             {
-                // Would be the same as the first one.
-                if (choice == ThemeChoice.Punish && Theme.IsPunish)
+                if (choice == ThemeChoice.Punish && Theme.PunishAccent is null)
                 {
                     continue;
                 }
@@ -374,16 +373,16 @@ public static class Widgets
         return Theme.Choice != before;
     }
 
-    public static float ThemeDotsWidth => ImGui.GetFontSize() * (Theme.IsPunish ? 2f : 3f);
+    public static float ThemeDotsWidth => ImGui.GetFontSize() * (Theme.PunishAccent is null ? 2f : 3f);
 
     public static bool ThemeDots(Func<ThemeChoice, string>? tooltip = null)
     {
         var before = Theme.Choice;
         var size = new Vector2(ImGui.GetFontSize(), ImGui.GetFrameHeight() - (10f * Scale));
         Dot(ThemeChoice.Kage, Theme.DefaultAccent);
-        if (!Theme.IsPunish)
+        if (Theme.PunishAccent is { } punish)
         {
-            Dot(ThemeChoice.Punish, Puni.Accent.Main);
+            Dot(ThemeChoice.Punish, punish);
         }
 
         Dot(ThemeChoice.Dalamud, new Vector4(0.55f, 0.75f, 1f, 1f));

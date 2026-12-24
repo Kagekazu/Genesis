@@ -4,7 +4,7 @@
 
 ## The three themes
 
-Every plugin lets the user choose: **Kage** (the default), **Dalamud** (the user's Dalamud colors) or **Punish** (the Puni.sh look).
+Every plugin lets the user choose: **Kage** (the default), **Dalamud** (the user's Dalamud colors) or **Punish** (the Puni.sh look). Plugins on the Puni.sh main repo start with Punish. `Theme.SetPunishLook` gives a plugin its own Punish look (Saucy keeps its purple and gold), or none with `null` (Tidy Chat, which is not on the Puni.sh repo).
 
 ```csharp
 Theme.Choice = config.Theme;      // when the plugin starts; config.Theme is a ThemeChoice

@@ -40,6 +40,7 @@ public static class Theme
 
     private static readonly Look Kage = Trio.Kage.Look;
     private static Look look = Kage;
+    private static Look? punish = Puni.Look;
     private static int pushedColors;
     private static int pushedVars;
 
@@ -60,9 +61,9 @@ public static class Theme
 
     internal static Vector4 DefaultAccent => look.Colors.Accent.Main;
 
-    internal static bool IsPunish => ReferenceEquals(look, Puni.Look);
+    internal static Vector4? PunishAccent => ReferenceEquals(look, punish) ? null : punish?.Colors.Accent.Main;
 
-    private static Look Current => Choice == ThemeChoice.Punish ? Puni.Look : look;
+    private static Look Current => Choice == ThemeChoice.Punish ? punish ?? look : look;
 
     // SetAccent and SetLook replace Kage. For plugins that have not moved to it yet; new ones call neither.
     public static void SetAccent(Accent accent) => SetLook((Trio.Kage with { Accent = accent.Main }).Look);
@@ -70,6 +71,12 @@ public static class Theme
     public static void SetLook(Look value)
     {
         look = value;
+        Colors = Current.Colors;
+    }
+
+    public static void SetPunishLook(Look? value)
+    {
+        punish = value;
         Colors = Current.Colors;
     }
 
