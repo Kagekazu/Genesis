@@ -19,16 +19,16 @@ public static class Puni
     public static readonly Vector4 Muted = Rgb(0xA8, 0xA0, 0x9B);
     public static readonly Vector4 Faint = Rgb(0x75, 0x6C, 0x67);
 
-    public static readonly Vector4 Dark = Rgb(0x14, 0x12, 0x11);
-    public static readonly Vector4 Window = Rgb(0x1A, 0x18, 0x17);
+    public static readonly Vector4 Dark = Rgb(0x0F, 0x0D, 0x0C);
+    public static readonly Vector4 Window = Rgb(0x14, 0x12, 0x11);
     public static readonly Vector4 Panel = Rgb(0x22, 0x1F, 0x1E);
     public static readonly Vector4 PanelHover = Rgb(0x2A, 0x26, 0x25);
     public static readonly Vector4 PanelActive = Rgb(0x32, 0x2D, 0x2B);
-    public static readonly Vector4 Edge = Rgb(0x2A, 0x26, 0x25);
-    public static readonly Vector4 EdgeStrong = Rgb(0x3A, 0x31, 0x2E);
-    public static readonly Vector4 Control = Rgb(0x2E, 0x29, 0x27);
-    public static readonly Vector4 ControlHover = Rgb(0x38, 0x32, 0x2F);
-    public static readonly Vector4 ControlActive = Rgb(0x43, 0x3B, 0x37);
+    public static readonly Vector4 Edge = Rgb(0x3A, 0x31, 0x2E);
+    public static readonly Vector4 EdgeStrong = Rgb(0x4A, 0x40, 0x3C);
+    public static readonly Vector4 Control = Rgb(0x35, 0x30, 0x2D);
+    public static readonly Vector4 ControlHover = Rgb(0x3F, 0x39, 0x36);
+    public static readonly Vector4 ControlActive = Rgb(0x4A, 0x43, 0x40);
 
     public static readonly Look Look = new(
         new(Accent, Dark, Text, Muted, Panel, Edge, Control, ControlHover, ControlActive, Dark),
@@ -40,9 +40,9 @@ public static class Puni
             (ImGuiCol.PopupBg, Panel),
             (ImGuiCol.Border, EdgeStrong),
             (ImGuiCol.BorderShadow, Vector4.Zero),
-            (ImGuiCol.FrameBg, PanelHover),
-            (ImGuiCol.FrameBgHovered, PanelActive),
-            (ImGuiCol.FrameBgActive, ControlHover),
+            (ImGuiCol.FrameBg, Control),
+            (ImGuiCol.FrameBgHovered, ControlHover),
+            (ImGuiCol.FrameBgActive, ControlActive),
             (ImGuiCol.TitleBg, Dark),
             (ImGuiCol.TitleBgActive, Dark),
             (ImGuiCol.TitleBgCollapsed, Dark),
