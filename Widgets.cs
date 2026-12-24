@@ -135,7 +135,7 @@ public static class Widgets
         }
 
         drawList.AddText(pos + new Vector2(box + gap, (height - ImGui.GetTextLineHeight()) / 2f), ToU32(colors.Text), label);
-        HelpMarker(help);
+        HelpMarker(help, offsetY: (height - ImGui.GetTextLineHeight()) / 2f);
         return clicked;
     }
 
@@ -147,21 +147,24 @@ public static class Widgets
     }
 
     // Reliquary's grid: one row per thing, one column per stage, each cell a Block. drawRow gets the row and its height,
-    // starts in the first column and calls ImGui.TableNextColumn before each cell.
-    public static void BlockGrid(string id, float firstWidth, IReadOnlyList<string> columns, int rows, Action<int, float> drawRow, float lastWidth = 0f, int selectedColumn = -1)
+    // starts in the first column and calls ImGui.TableNextColumn before each cell. A second line in a column name is muted.
+    public static void BlockGrid(string id, float firstWidth, IReadOnlyList<string> columns, int rows, Action<int, float> drawRow, float lastWidth = 0f, int selectedColumn = -1, float minColumnWidth = 0f)
     {
         var padding = ImGui.GetStyle().CellPadding;
         var rowHeight = ImGui.GetFrameHeight();
-        var columnWidth = ImGui.GetFontSize() * 3f;
+        var columnWidth = Math.Max(minColumnWidth, ImGui.GetFontSize() * 3f);
+        var headerHeight = rowHeight;
         foreach (var column in columns)
         {
-            columnWidth = Math.Max(columnWidth, ImGui.CalcTextSize(column).X);
+            var size = ImGui.CalcTextSize(column);
+            columnWidth = Math.Max(columnWidth, size.X);
+            headerHeight = Math.Max(headerHeight, size.Y);
         }
 
         var available = ImGui.GetContentRegionAvail();
         var count = columns.Count + (lastWidth > 0f ? 2 : 1);
         var fits = firstWidth + lastWidth + (columnWidth * columns.Count) + (padding.X * 2f * count) <= Available;
-        var height = ((rows + 1) * (rowHeight + (padding.Y * 2f))) + (fits ? 0f : ImGui.GetStyle().ScrollbarSize);
+        var height = headerHeight + (rows * rowHeight) + ((rows + 1) * padding.Y * 2f) + (fits ? 0f : ImGui.GetStyle().ScrollbarSize);
         var limit = available.Y * 0.55f;
         var scrolls = !fits || height > limit;
         var flags = ImGuiTableFlags.NoSavedSettings
@@ -195,9 +198,16 @@ public static class Widgets
         {
             var column = columns[i];
             ImGui.TableNextColumn();
-            var space = ImGui.GetContentRegionAvail().X - ImGui.CalcTextSize(column).X;
-            ImGui.SetCursorPosX(ImGui.GetCursorPosX() + Math.Max(0f, space / 2f));
-            ImGui.TextColored(i == selectedColumn ? Theme.Colors.Accent.Main : Theme.Colors.Muted, column);
+            var lines = column.Split('\n');
+            var center = ImGui.GetCursorScreenPos() + new Vector2(ImGui.GetContentRegionAvail().X / 2f, 0f);
+            for (var line = 0; line < lines.Length; line++)
+            {
+                var pos = center + new Vector2(ImGui.CalcTextSize(lines[line]).X / -2f, line * ImGui.GetTextLineHeight());
+                var color = i == selectedColumn && line == 0 ? Theme.Colors.Accent.Main : Theme.Colors.Muted;
+                ImGui.GetWindowDrawList().AddText(pos, ToU32(color), lines[line]);
+            }
+
+            ImGui.Dummy(new Vector2(1f, ImGui.GetTextLineHeight() * lines.Length));
         }
 
         for (var row = 0; row < rows; row++)
@@ -233,6 +243,24 @@ public static class Widgets
         }
 
         var textSize = ImGui.CalcTextSize(text);
+        var room = max.X - min.X - (8f * Scale);
+        if (textSize.X > room)
+        {
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip(text);
+            }
+
+            var length = text.Length;
+            while (length > 0 && ImGui.CalcTextSize($"{text[..length]}...").X > room)
+            {
+                length--;
+            }
+
+            text = $"{text[..length]}...";
+            textSize = ImGui.CalcTextSize(text);
+        }
+
         if (done)
         {
             var tick = ImGui.GetTextLineHeight();
@@ -338,7 +366,7 @@ public static class Widgets
         static string Name(ThemeChoice choice) => choice == ThemeChoice.Kage && !Theme.IsKage ? "Default" : choice.ToString();
     }
 
-    public static void HelpMarker(string? text, string? disabledText = null)
+    public static void HelpMarker(string? text, string? disabledText = null, float offsetY = 0f)
     {
         if (text is null)
         {
@@ -348,6 +376,7 @@ public static class Widgets
         var enabled = ImGui.IsItemHovered();
         var hovered = ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled);
         ImGui.SameLine(0f, ImGui.GetStyle().ItemInnerSpacing.X);
+        ImGui.SetCursorPosY(ImGui.GetCursorPosY() + offsetY);
         using (ImRaii.PushFont(UiBuilder.IconFont))
         {
             ImGui.TextColored(Theme.Colors.Muted, FontAwesomeIcon.QuestionCircle.ToIconString());

@@ -48,6 +48,17 @@ Text follows one rule, in every plugin:
 
 Progress is a thin line under the text of a block, never a fill behind it.
 
+What each plugin is built around:
+
+| Plugin | Main view | Click something to |
+|---|---|---|
+| Reliquary | jobs and relic stages | see the step and do it |
+| QuickTransfer | which window is open, and which key | change that shortcut |
+| Saucy | the GATE schedule, with every game below it | start or stop that game |
+| Questionable | the quest as a path of steps | see what it is doing now |
+| BOCCHI | what is up in the zone, and how far along | see where it is going |
+| Tidy Chat | a preview of the chat, hidden lines crossed out | show or hide that kind of line |
+
 `Widgets.BlockGrid` and `Widgets.Block` are Reliquary's grid, `Widgets.Check` is a tick box for options inside a detail panel.
 
 ## Why these colors
