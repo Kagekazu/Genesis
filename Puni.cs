@@ -31,7 +31,7 @@ public static class Puni
     public static readonly Look Look = new(
         new(Accent, Dark, Text, Muted, Panel, Edge, Control, ControlHover, ControlActive, Dark),
         [
-            (ImGuiCol.Text, Accent.Bright),
+            (ImGuiCol.Text, Text),
             (ImGuiCol.TextDisabled, Faint),
             (ImGuiCol.WindowBg, Window with { W = 0.96f }),
             (ImGuiCol.ChildBg, Vector4.Zero),
