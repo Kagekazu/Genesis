@@ -26,37 +26,23 @@ public sealed record Look(
 
 public static class Theme
 {
-    private static readonly Vector4 NavyDark = Rgb(0x0B, 0x12, 0x1E);
-    private static readonly Vector4 Navy = Rgb(0x0F, 0x18, 0x27);
-    private static readonly Vector4 NavyRaised = Rgb(0x18, 0x24, 0x3A);
-    private static readonly Vector4 Ivory = Rgb(0xF5, 0xF3, 0xF0);
-    private static readonly Vector4 Slate = Rgb(0x8E, 0x97, 0xA8);
-    private static readonly Vector4 Control = Rgb(0x2B, 0x3D, 0x5E);
-    private static readonly Vector4 ControlHover = Rgb(0x36, 0x4C, 0x73);
-    private static readonly Vector4 ControlActive = Rgb(0x41, 0x5A, 0x86);
-
-    private static Palette own = Own(Accent.Gold);
-    private static (ImGuiCol Col, Vector4 Color)[] styles = Styles(Accent.Gold);
-    private static (ImGuiStyleVar Var, float Value)[] vars = [];
-    private static bool quiet;
+    private static Look look = Trio.Default.Look;
     private static int pushedColors;
     private static int pushedVars;
 
     public static bool UseDalamudTheme { get; set; }
 
-    public static Palette Colors { get; private set; } = own;
+    public static Palette Colors { get; private set; } = look.Colors;
 
-    internal static bool Quiet => quiet && !UseDalamudTheme;
+    internal static bool Quiet => look.Quiet && !UseDalamudTheme;
 
-    public static void SetAccent(Accent accent) => SetLook(new(Own(accent), Styles(accent)));
+    // The default look with another accent.
+    public static void SetAccent(Accent accent) => SetLook((Trio.Default with { Accent = accent.Main }).Look);
 
-    public static void SetLook(Look look)
+    public static void SetLook(Look value)
     {
-        own = look.Colors;
-        styles = look.Styles;
-        vars = look.Vars ?? [];
-        quiet = look.Quiet;
-        Colors = own;
+        look = value;
+        Colors = look.Colors;
     }
 
     public static void Push()
@@ -67,13 +53,13 @@ public static class Theme
             return;
         }
 
-        Colors = own;
-        foreach (var (col, color) in styles)
+        Colors = look.Colors;
+        foreach (var (col, color) in look.Styles)
         {
             ImGui.PushStyleColor(col, color);
         }
 
-        pushedColors = styles.Length;
+        pushedColors = look.Styles.Length;
         PushVar(ImGuiStyleVar.WindowRounding, 8f);
         PushVar(ImGuiStyleVar.PopupRounding, 8f);
         PushVar(ImGuiStyleVar.ScrollbarRounding, 6f);
@@ -84,7 +70,7 @@ public static class Theme
         ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, ImGuiHelpers.ScaledVector2(6f, 4f));
         ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, ImGuiHelpers.ScaledVector2(7f, 5f));
         pushedVars += 3;
-        foreach (var (styleVar, value) in vars)
+        foreach (var (styleVar, value) in look.Vars ?? [])
         {
             PushVar(styleVar, value);
         }
@@ -105,9 +91,6 @@ public static class Theme
         pushedVars++;
     }
 
-    private static Palette Own(Accent accent) => new(
-        accent, NavyDark, Ivory, Slate, NavyRaised, accent.Dark with { W = 0.65f }, Control, ControlHover, ControlActive, NavyDark);
-
     private static Palette FromDalamud()
     {
         static Vector4 Get(ImGuiCol col) => ImGui.GetStyle().Colors[(int)col];
@@ -119,63 +102,6 @@ public static class Theme
             text with { W = 0.05f }, Get(ImGuiCol.Border), Get(ImGuiCol.Button), Get(ImGuiCol.ButtonHovered), Get(ImGuiCol.ButtonActive),
             text with { W = 0.12f });
     }
-
-    // Text is the accent here because Dalamud draws the title bar and its icons in it; ThemedWindow sets it back for the content.
-    private static (ImGuiCol, Vector4)[] Styles(Accent accent) =>
-    [
-        (ImGuiCol.Text, accent.Bright),
-        (ImGuiCol.TextDisabled, Slate),
-        (ImGuiCol.WindowBg, Navy with { W = 0.97f }),
-        (ImGuiCol.ChildBg, Vector4.Zero),
-        (ImGuiCol.PopupBg, Navy with { W = 0.98f }),
-        (ImGuiCol.Border, accent.Dark with { W = 0.55f }),
-        (ImGuiCol.BorderShadow, Vector4.Zero),
-        (ImGuiCol.FrameBg, Control),
-        (ImGuiCol.FrameBgHovered, ControlHover),
-        (ImGuiCol.FrameBgActive, ControlActive),
-        (ImGuiCol.TitleBg, NavyDark),
-        (ImGuiCol.TitleBgActive, NavyDark),
-        (ImGuiCol.TitleBgCollapsed, NavyDark),
-        (ImGuiCol.MenuBarBg, NavyRaised),
-        (ImGuiCol.ScrollbarBg, Navy with { W = 0.60f }),
-        (ImGuiCol.ScrollbarGrab, accent.Dark with { W = 0.55f }),
-        (ImGuiCol.ScrollbarGrabHovered, accent.Main with { W = 0.75f }),
-        (ImGuiCol.ScrollbarGrabActive, accent.Main),
-        (ImGuiCol.CheckMark, accent.Bright),
-        (ImGuiCol.SliderGrab, accent.Main),
-        (ImGuiCol.SliderGrabActive, accent.Bright),
-        (ImGuiCol.Button, Control),
-        (ImGuiCol.ButtonHovered, ControlHover),
-        (ImGuiCol.ButtonActive, accent.Dark with { W = 0.90f }),
-        (ImGuiCol.Header, accent.Dark with { W = 0.35f }),
-        (ImGuiCol.HeaderHovered, accent.Main with { W = 0.40f }),
-        (ImGuiCol.HeaderActive, accent.Dark with { W = 0.90f }),
-        (ImGuiCol.Tab, Vector4.Zero),
-        (ImGuiCol.TabHovered, Control),
-        (ImGuiCol.TabActive, accent.Main with { W = 0.20f }),
-        (ImGuiCol.TabUnfocused, Vector4.Zero),
-        (ImGuiCol.TabUnfocusedActive, accent.Main with { W = 0.20f }),
-        (ImGuiCol.Separator, accent.Dark with { W = 0.50f }),
-        (ImGuiCol.SeparatorHovered, accent.Main),
-        (ImGuiCol.SeparatorActive, accent.Bright),
-        (ImGuiCol.ResizeGrip, accent.Dark with { W = 0.30f }),
-        (ImGuiCol.ResizeGripHovered, accent.Main with { W = 0.65f }),
-        (ImGuiCol.ResizeGripActive, accent.Bright),
-        (ImGuiCol.PlotLines, accent.Main),
-        (ImGuiCol.PlotLinesHovered, accent.Bright),
-        (ImGuiCol.PlotHistogram, accent.Dark),
-        (ImGuiCol.PlotHistogramHovered, accent.Main),
-        (ImGuiCol.TableHeaderBg, NavyRaised),
-        (ImGuiCol.TableBorderStrong, accent.Dark with { W = 0.60f }),
-        (ImGuiCol.TableBorderLight, accent.Dark with { W = 0.30f }),
-        (ImGuiCol.TableRowBg, Vector4.Zero),
-        (ImGuiCol.TableRowBgAlt, NavyRaised with { W = 0.45f }),
-        (ImGuiCol.TextSelectedBg, accent.Main with { W = 0.35f }),
-        (ImGuiCol.DragDropTarget, accent.Bright),
-        (ImGuiCol.ModalWindowDimBg, Navy with { W = 0.60f }),
-    ];
-
-    private static Vector4 Rgb(byte r, byte g, byte b) => new(r / 255f, g / 255f, b / 255f, 1f);
 }
 
 public abstract class ThemedWindow(string name, ImGuiWindowFlags flags = ImGuiWindowFlags.None) : Window(name, flags)

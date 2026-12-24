@@ -8,7 +8,7 @@ namespace Genesis;
 // Text, borders and controls are mixed from those, so nothing else gets picked by hand. See STYLE.md.
 public sealed record Trio(Vector4 Base, Vector4 Surface, Vector4 Accent)
 {
-    public static readonly Trio Default = new(Rgb(0x0C, 0x0E, 0x12), Rgb(0x1A, 0x1F, 0x27), Rgb(0x22, 0xC3, 0xA6));
+    public static readonly Trio Default = new(Rgb(0x0A, 0x0F, 0x14), Rgb(0x1A, 0x20, 0x27), Rgb(0x85, 0xBC, 0xF5));
 
     public Look Look => Make();
 
@@ -35,7 +35,7 @@ public sealed record Trio(Vector4 Base, Vector4 Surface, Vector4 Accent)
         var controlActive = Mix(0.23f);
         var edgeStrong = Mix(0.28f);
         var faint = Mix(0.45f);
-        var muted = Mix(0.66f);
+        var muted = Mix(0.69f);
         var bright = Blend(Accent, ink, 0.2f);
         var pressed = Blend(Accent, Base, 0.1f);
         var onAccent = Contrast(Base, Accent) >= Contrast(ink, Accent) ? Base : ink;
