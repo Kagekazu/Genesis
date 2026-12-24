@@ -153,4 +153,18 @@ public abstract class ThemedWindow(string name, ImGuiWindowFlags flags = ImGuiWi
     }
 
     protected abstract void DrawContent();
+
+    protected void DrawTitleBarVersion(Version version)
+    {
+        var style = ImGui.GetStyle();
+        var text = "v" + version.ToString(version.Revision >= 0 ? 4 : 3);
+        var buttons = 1 + TitleBarButtons.Count + (AllowPinning || AllowClickthrough ? 1 : 0) + (style.WindowMenuButtonPosition == ImGuiDir.Right ? 1 : 0);
+        var min = ImGui.GetWindowPos();
+        var max = min + ImGui.GetWindowSize();
+        var left = max.X - (buttons * (ImGui.GetFontSize() + style.ItemInnerSpacing.X)) - ImGui.CalcTextSize(text).X;
+        var drawList = ImGui.GetWindowDrawList();
+        drawList.PushClipRect(min, max, false);
+        drawList.AddText(new Vector2(left, min.Y + style.FramePadding.Y), ImGui.GetColorU32(Theme.Colors.Muted), text);
+        drawList.PopClipRect();
+    }
 }

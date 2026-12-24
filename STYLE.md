@@ -9,14 +9,14 @@ Every plugin lets the user choose: **Kage** (the default) or **Dalamud** (the us
 ```csharp
 Theme.Choice = config.Theme;      // when the plugin starts; config.Theme is a ThemeChoice
 
-if (Widgets.ThemeRow())           // in the settings window
+if (Widgets.ThemeDotsRight())     // at the top of the main window
 {
     config.Theme = Theme.Choice;
     config.Save();
 }
 ```
 
-`Widgets.ThemeDots()` is the same choice as three dots, for the right end of a tab row. Reserve `Widgets.ThemeDotsWidth` for it.
+The choice is a row of dots at the right edge, so the settings need no theme option. Whatever shares that line must leave `Widgets.ThemeDotsWidth` free. `Widgets.ThemeDots()` draws the same dots at the cursor.
 
 Always take colors from `Theme.Colors`, never from a palette directly, or they won't follow the choice.
 
@@ -49,6 +49,15 @@ Text follows one rule, in every plugin:
 | Grey | everything else, also other row and column names |
 
 Progress is a thin line under the text of a block, never a fill behind it.
+
+Also shared, so don't write them again:
+
+| Use | For |
+|---|---|
+| `DrawTitleBarVersion(version)` in a `ThemedWindow` | the version in the title bar |
+| `Widgets.LanguageRow` | the language setting, without languages the font can't show |
+| `Widgets.Tooltip` | a tooltip on the last item that wraps |
+| `Widgets.TextWrapped(text, color)` | wrapped text in a color |
 
 `Widgets.BlockGrid` and `Widgets.Block` make a grid with one row per thing and one column per stage, `Widgets.Check` is a tick box for options inside a detail panel.
 

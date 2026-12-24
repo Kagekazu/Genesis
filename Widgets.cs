@@ -351,26 +351,69 @@ public static class Widgets
         }
     }
 
-    // Lets the user pick the theme. True when it changed: save Theme.Choice then.
-    public static bool ThemeRow(string label = "Theme")
+    public static bool CanDraw(string text)
     {
-        var before = Theme.Choice;
-        ComboRow(label, ThemeName(before), () =>
+        var font = ImGui.GetFont();
+        foreach (var character in text)
         {
-            foreach (var choice in Enum.GetValues<ThemeChoice>())
+            unsafe
             {
-                if (choice == ThemeChoice.Punish && Theme.PunishAccent is null)
+                if (character > 0x7F && font.FindGlyphNoFallback(character) == null)
                 {
-                    continue;
-                }
-
-                if (ImGui.Selectable(ThemeName(choice), choice == before))
-                {
-                    Theme.Choice = choice;
+                    return false;
                 }
             }
-        }, "Dalamud follows the colors you set in Dalamud itself.");
-        return Theme.Choice != before;
+        }
+
+        return true;
+    }
+
+    // Dalamud only loads Korean and Chinese glyphs when it uses that language itself: without the samples check the window is all boxes.
+    public static string? LanguageRow(
+        string label, string automatic, string current, IReadOnlyList<(string Code, string Name, string EnglishName)> languages,
+        Func<string, IEnumerable<string>> samples, string? help = null)
+    {
+        string? picked = null;
+        var selected = languages.FirstOrDefault(language => language.Code == current);
+        var preview = selected.Code is null ? automatic : CanDraw(selected.Name) ? selected.Name : selected.EnglishName;
+        ComboRow(label, preview, () =>
+        {
+            if (ImGui.Selectable(automatic, selected.Code is null))
+            {
+                picked = string.Empty;
+            }
+
+            foreach (var (code, name, _) in languages)
+            {
+                if (CanDraw(name) && samples(code).All(CanDraw) && ImGui.Selectable(name, code == current))
+                {
+                    picked = code;
+                }
+            }
+        }, help);
+        return picked;
+    }
+
+    public static void TextWrapped(string text, Vector4 color)
+    {
+        using var pushed = ImRaii.PushColor(ImGuiCol.Text, color);
+        ImGui.TextWrapped(text);
+    }
+
+    public static void Tooltip(string text, ImGuiHoveredFlags flags = ImGuiHoveredFlags.None)
+    {
+        if (ImGui.IsItemHovered(flags))
+        {
+            DrawTooltip(text);
+        }
+    }
+
+    private static void DrawTooltip(string text)
+    {
+        using var tooltip = ImRaii.Tooltip();
+        ImGui.PushTextWrapPos(ImGui.GetFontSize() * 26f);
+        ImGui.TextUnformatted(text);
+        ImGui.PopTextWrapPos();
     }
 
     public static float ThemeDotsWidth => ImGui.GetFontSize() * (Theme.PunishAccent is null ? 2f : 3f);
@@ -413,6 +456,15 @@ public static class Widgets
         }
     }
 
+    public static bool ThemeDotsRight(Func<ThemeChoice, string>? tooltip = null)
+    {
+        var start = ImGui.GetCursorPos();
+        ImGui.SetCursorPos(start + new Vector2(Available - ThemeDotsWidth, 5f * Scale));
+        var changed = ThemeDots(tooltip);
+        ImGui.SetCursorPos(start);
+        return changed;
+    }
+
     private static string ThemeName(ThemeChoice choice) => choice == ThemeChoice.Kage && !Theme.IsKage ? "Default" : choice.ToString();
 
     public static void HelpMarker(string? text, string? disabledText = null, float offsetY = 0f)
@@ -437,10 +489,7 @@ public static class Widgets
             return;
         }
 
-        using var tooltip = ImRaii.Tooltip();
-        ImGui.PushTextWrapPos(ImGui.GetFontSize() * 26f);
-        ImGui.TextUnformatted(enabled ? text : disabledText ?? text);
-        ImGui.PopTextWrapPos();
+        DrawTooltip(enabled ? text : disabledText ?? text);
     }
 
     public static void Bar(float fraction, float width, Vector4 color)
