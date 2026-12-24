@@ -26,9 +26,9 @@ public static class SaucyLook
         var text = Rgb(0xF4, 0xE4, 0xBC);
         var muted = Rgb(0xB8, 0xA5, 0x80);
         return new(
-            new(new(gold, goldBright, goldSoft, goldBright), darkest, text, muted, panel, goldSoft, control, controlHover, controlActive, controlActive),
+            new(new(gold, goldBright, goldSoft, text), darkest, text, muted, panel, goldSoft, control, controlHover, controlActive, controlActive),
             [
-                (ImGuiCol.Text, goldBright),
+                (ImGuiCol.Text, text),
                 (ImGuiCol.TextDisabled, muted),
                 (ImGuiCol.TextSelectedBg, pink),
                 (ImGuiCol.WindowBg, window),
