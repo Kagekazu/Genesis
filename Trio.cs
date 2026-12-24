@@ -8,12 +8,13 @@ namespace Genesis;
 // Text, borders and controls are mixed from those, so nothing else gets picked by hand. See STYLE.md.
 public sealed record Trio(Vector4 Base, Vector4 Surface, Vector4 Accent)
 {
-    public static readonly Trio Default = new(Rgb(0x0A, 0x0F, 0x14), Rgb(0x1A, 0x20, 0x27), Rgb(0x85, 0xBC, 0xF5));
+    // Midnight navy and gold, from the plugin icons.
+    public static readonly Trio Default = new(Rgb(0x09, 0x0E, 0x19), Rgb(0x15, 0x1E, 0x2E), Rgb(0xE0, 0xB2, 0x55));
 
     public Look Look => Make();
 
-    // White with a hint of the surface, so text and greys belong to the same family.
-    public Vector4 Ink => Blend(Vector4.One, Surface, 0.05f);
+    // White with a hint of the accent: ivory next to gold.
+    public Vector4 Ink => Blend(Vector4.One, Accent, 0.08f);
 
     // From 0 (all Surface) to 1 (all Ink), in steps that look even to the eye.
     public Vector4 Mix(float ink) => Blend(Surface, Ink, ink);

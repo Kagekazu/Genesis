@@ -26,22 +26,19 @@ Always take colors from `Theme.Colors`, never from `Trio` or `Puni`, or they won
 
 | Share | Color | Hex | Where |
 |---|---|---|---|
-| about 60% | Base | `#0A0F14` | window, title bar |
-| about 30% | Surface | `#1A2027` | cards, popups, table headers |
-| about 10% or less | Accent | `#85BCF5` | what is on, selected, or the one main action |
+| about 60% | Base | `#090E19` | window, title bar |
+| about 30% | Surface | `#151E2E` | cards, popups, table headers |
+| about 10% or less | Accent | `#E0B255` | what is on, selected, or the one main action |
 
-Text, borders, buttons and hovers are mixed from Base, Surface and white in `Trio.cs`. Don't add a grey by hand: use `Theme.Colors`, or `Trio.Mix`.
+Text, borders, buttons and hovers are mixed from Surface and ivory in `Trio.cs`. Don't add a grey by hand: use `Theme.Colors`, or `Trio.Mix`.
 The shares are about visual weight, not measured pixels.
 
-## Why these match
+## Why these colors
 
-- **Related hues, far apart in lightness.** In studies by Schloss and Palmer, people found pairs more harmonious when the hues were alike, and liked them more with a big lightness difference. All three colors here sit around hue 250: two very dark, one light.
-- **Blue** is the hue people like most on average; dark yellow and brown the least.
-- **Blue is never mistaken for a status.** Red, yellow and green already mean danger, warning and fine. Measured over the whole color wheel, only hues 210 to 330 stay clear of all three, also with red-green color blindness.
-- **Not purple.** Hues 270 to 310 on dark are the best known sign of an AI-made design.
-- **Soft, not neon.** Strong colors seem to vibrate on a dark background.
-
-Accents that fit the same base: cyan `#31BDDA` and orchid `#D190D4`. Orange, red, yellow and green look like a status.
+- **They are the signature.** The plugin icons are midnight navy, gold and ivory, so the windows are too. A plugin with a character of its own can set its own `Trio` or `Look`.
+- **Dark navy steps back, gold steps forward.** They are near opposites on the color wheel and far apart in lightness, so a little gold is enough. That is also why it must stay little: gold on titles, borders and icons at once looks cheap.
+- **The two mains share one hue**, so window and cards belong together. Text is ivory instead of pure white, which ties it to the gold.
+- **Gold is close to a warning yellow.** So a warning always needs an icon or words, never only a yellow color.
 
 ## Rules
 
@@ -60,5 +57,5 @@ Accents that fit the same base: cyan `#31BDDA` and orchid `#D190D4`. Orange, red
 
 - Hue is the color itself, chroma how strong it is, lightness how bright. Keep both mains on nearly the same hue with low chroma, so only the accent is colorful.
 - Mixing happens in OKLab, where equal steps look equal. Plain RGB mixes turn muddy.
-- Check with `Trio.Contrast`: at least 4.5 for text, 3 for icons and controls. In the default, muted text on a selected row is the tightest at 4.9.
+- Check with `Trio.Contrast`: at least 4.5 for text, 3 for icons and controls. `Default` passes everywhere.
 - Hues here are OKLCH hues: red about 25, yellow 85, green 150, blue 250, purple 290.

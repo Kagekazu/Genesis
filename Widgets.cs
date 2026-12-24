@@ -313,9 +313,23 @@ public static class Widgets
         var size = new Vector2(Available, height);
         var clicked = ImGui.InvisibleButton(id, size);
         var hover = Ease(id, ImGui.IsItemHovered());
-        var alpha = selected ? 0.18f : 0.08f * hover;
-        var tint = Theme.Quiet && !selected ? Theme.Colors.Text : Theme.Colors.Accent.Main;
-        ImGui.GetWindowDrawList().AddRectFilled(pos, pos + size, ToU32(tint with { W = alpha }), 6f * Scale);
+        var accent = Theme.Colors.Accent.Main;
+        var drawList = ImGui.GetWindowDrawList();
+        if (!Theme.Quiet)
+        {
+            drawList.AddRectFilled(pos, pos + size, ToU32(accent with { W = selected ? 0.18f : 0.08f * hover }), 6f * Scale);
+            return clicked;
+        }
+
+        // An accent tint turns muddy on a surface of another hue, so selected is a neutral fill with an accent edge.
+        drawList.AddRectFilled(pos, pos + size, ToU32(Theme.Colors.Text with { W = selected ? 0.10f : 0.05f * hover }), 6f * Scale);
+        if (selected)
+        {
+            var edge = new Vector2(3f * Scale, height * 0.5f);
+            var edgePos = pos + new Vector2(0f, (height - edge.Y) / 2f);
+            drawList.AddRectFilled(edgePos, edgePos + edge, ToU32(accent), edge.X / 2f);
+        }
+
         return clicked;
     }
 
