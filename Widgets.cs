@@ -107,6 +107,132 @@ public static class Widgets
         return changed;
     }
 
+    // A tick box with its label. For an option inside something; use SwitchRow for a setting on its own.
+    public static bool Check(string label, ref bool value, string? help = null)
+    {
+        using var id = ImRaii.PushId(label);
+        var box = 18f * Scale;
+        var gap = 8f * Scale;
+        var height = Math.Max(24f * Scale, ImGui.GetTextLineHeight());
+        var pos = ImGui.GetCursorScreenPos();
+        var clicked = ImGui.InvisibleButton("##check", new Vector2(box + gap + ImGui.CalcTextSize(label).X, height));
+        var hovered = ImGui.IsItemHovered();
+        value ^= clicked;
+
+        var colors = Theme.Colors;
+        var drawList = ImGui.GetWindowDrawList();
+        var min = pos + new Vector2(0f, (height - box) / 2f);
+        var max = min + new Vector2(box);
+        var rounding = 2f * Scale;
+        if (value)
+        {
+            drawList.AddRectFilled(min, max, ToU32(hovered ? colors.Accent.Bright : colors.Accent.Main), rounding);
+            var mark = ToU32(colors.OnAccent);
+            var bend = min + new Vector2(box * 0.42f, box * 0.72f);
+            drawList.AddLine(min + new Vector2(box * 0.22f, box * 0.52f), bend, mark, 2f * Scale);
+            drawList.AddLine(bend, min + new Vector2(box * 0.78f, box * 0.28f), mark, 2f * Scale);
+        }
+        else
+        {
+            drawList.AddRect(min, max, ToU32(hovered ? colors.Text : colors.Muted), rounding);
+        }
+
+        drawList.AddText(pos + new Vector2(box + gap, (height - ImGui.GetTextLineHeight()) / 2f), ToU32(colors.Text), label);
+        HelpMarker(help);
+        return clicked;
+    }
+
+    // Reliquary's grid: one row per thing, one column per stage, each cell a Block. drawRow gets the row and its height,
+    // starts in the first column and calls ImGui.TableNextColumn before each cell.
+    public static void BlockGrid(string id, float firstWidth, IReadOnlyList<string> columns, int rows, Action<int, float> drawRow, float lastWidth = 0f)
+    {
+        var padding = ImGui.GetStyle().CellPadding;
+        var rowHeight = ImGui.GetFrameHeight();
+        var columnWidth = ImGui.GetFontSize() * 3f;
+        foreach (var column in columns)
+        {
+            columnWidth = Math.Max(columnWidth, ImGui.CalcTextSize(column).X);
+        }
+
+        var available = ImGui.GetContentRegionAvail();
+        var count = columns.Count + (lastWidth > 0f ? 2 : 1);
+        var fits = firstWidth + lastWidth + (columnWidth * columns.Count) + (padding.X * 2f * count) <= Available;
+        var height = ((rows + 1) * (rowHeight + (padding.Y * 2f))) + (fits ? 0f : ImGui.GetStyle().ScrollbarSize);
+        var limit = available.Y * 0.55f;
+        var scrolls = !fits || height > limit;
+        var flags = ImGuiTableFlags.NoSavedSettings
+            | (fits ? ImGuiTableFlags.None : ImGuiTableFlags.ScrollX | ImGuiTableFlags.SizingFixedFit)
+            | (scrolls ? ImGuiTableFlags.ScrollY : ImGuiTableFlags.None);
+        using var table = ImRaii.Table($"{id}{fits}{scrolls}", count, flags, new Vector2(Available, scrolls ? Math.Min(height, limit) : 0f));
+        if (!table)
+        {
+            return;
+        }
+
+        if (scrolls)
+        {
+            ImGui.TableSetupScrollFreeze(1, 1);
+        }
+
+        ImGui.TableSetupColumn("##first", ImGuiTableColumnFlags.WidthFixed, firstWidth);
+        foreach (var column in columns)
+        {
+            ImGui.TableSetupColumn(column, fits ? ImGuiTableColumnFlags.WidthStretch : ImGuiTableColumnFlags.WidthFixed, fits ? 1f : columnWidth);
+        }
+
+        if (lastWidth > 0f)
+        {
+            ImGui.TableSetupColumn("##last", ImGuiTableColumnFlags.WidthFixed, lastWidth);
+        }
+
+        ImGui.TableNextRow();
+        ImGui.TableNextColumn();
+        foreach (var column in columns)
+        {
+            ImGui.TableNextColumn();
+            var space = ImGui.GetContentRegionAvail().X - ImGui.CalcTextSize(column).X;
+            ImGui.SetCursorPosX(ImGui.GetCursorPosX() + Math.Max(0f, space / 2f));
+            ImGui.TextColored(Theme.Colors.Muted, column);
+        }
+
+        for (var row = 0; row < rows; row++)
+        {
+            ImGui.TableNextRow();
+            ImGui.TableNextColumn();
+            using var rowId = ImRaii.PushId(row);
+            drawRow(row, rowHeight);
+        }
+    }
+
+    // A clickable cell as wide as its column. No color means nothing there yet; fraction fills it from the left.
+    public static bool Block(string id, string text, float height, Vector4? color = null, float fraction = 0f, bool selected = false)
+    {
+        var clicked = ImGui.InvisibleButton(id, new Vector2(Math.Max(1f, ImGui.GetContentRegionAvail().X), height));
+        var min = ImGui.GetItemRectMin();
+        var max = ImGui.GetItemRectMax();
+        var colors = Theme.Colors;
+        var rounding = 3f * Scale;
+        var drawList = ImGui.GetWindowDrawList();
+        drawList.AddRectFilled(min, max, ToU32(color is { } tint ? tint with { W = 0.18f } : colors.Panel), rounding);
+        if (fraction > 0f && color is { } full)
+        {
+            drawList.AddRectFilled(min, max with { X = min.X + ((max.X - min.X) * Math.Min(1f, fraction)) }, ToU32(full with { W = 0.35f }), rounding);
+        }
+
+        if (ImGui.IsItemHovered())
+        {
+            drawList.AddRectFilled(min, max, ToU32(colors.ControlHover with { W = 0.4f }), rounding);
+        }
+
+        if (selected)
+        {
+            drawList.AddRect(min, max, ToU32(colors.Accent.Bright), rounding);
+        }
+
+        drawList.AddText((min + max - ImGui.CalcTextSize(text)) / 2f, ToU32(fraction > 0f ? colors.Text : color ?? colors.Muted), text);
+        return clicked;
+    }
+
     public static bool NumberRow(
         string label, ref int value, int min, int max, int step = 1, string format = "%d", string? help = null, string? disabledHelp = null)
     {
@@ -276,7 +402,7 @@ public static class Widgets
 
     public static bool DangerButton(string label)
     {
-        var red = new Vector4(0.95f, 0.45f, 0.45f, 1f);
+        var red = Theme.Danger;
         using var colors = ImRaii.PushColor(ImGuiCol.Button, red with { W = 0.20f })
             .Push(ImGuiCol.ButtonHovered, red with { W = 0.32f })
             .Push(ImGuiCol.ButtonActive, red with { W = 0.45f })
@@ -321,15 +447,8 @@ public static class Widgets
             return clicked;
         }
 
-        // An accent tint turns muddy on a surface of another hue, so selected is a neutral fill with an accent edge.
+        // An accent tint turns muddy on a surface of another hue, so selected is a neutral fill.
         drawList.AddRectFilled(pos, pos + size, ToU32(Theme.Colors.Text with { W = selected ? 0.10f : 0.05f * hover }), 6f * Scale);
-        if (selected)
-        {
-            var edge = new Vector2(3f * Scale, height * 0.5f);
-            var edgePos = pos + new Vector2(0f, (height - edge.Y) / 2f);
-            drawList.AddRectFilled(edgePos, edgePos + edge, ToU32(accent), edge.X / 2f);
-        }
-
         return clicked;
     }
 

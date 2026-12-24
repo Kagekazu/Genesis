@@ -34,6 +34,11 @@ public enum ThemeChoice
 
 public static class Theme
 {
+    // The same in every plugin and theme. Warning is orange, so it can't be mistaken for a gold accent.
+    public static readonly Vector4 Good = new(0x73 / 255f, 0xE6 / 255f, 0x8C / 255f, 1f);
+    public static readonly Vector4 Warning = new(0xF2 / 255f, 0x8E / 255f, 0x42 / 255f, 1f);
+    public static readonly Vector4 Danger = new(0xF2 / 255f, 0x73 / 255f, 0x73 / 255f, 1f);
+
     private static Look look = Trio.Default.Look;
     private static int pushedColors;
     private static int pushedVars;
