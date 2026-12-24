@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
@@ -150,20 +151,29 @@ public static class Widgets
     // starts in the first column and calls ImGui.TableNextColumn before each cell. A second line in a column name is muted.
     public static void BlockGrid(string id, float firstWidth, IReadOnlyList<string> columns, int rows, Action<int, float> drawRow, float lastWidth = 0f, int selectedColumn = -1, float minColumnWidth = 0f)
     {
-        var padding = ImGui.GetStyle().CellPadding;
-        var rowHeight = ImGui.GetFrameHeight();
-        var columnWidth = Math.Max(minColumnWidth, ImGui.GetFontSize() * 3f);
+        var padding = ImGui.GetStyle().CellPadding with { Y = 2f * Scale };
+        using var cellPadding = ImRaii.PushStyle(ImGuiStyleVar.CellPadding, padding);
+        var rowHeight = ImGui.GetTextLineHeight() + (4f * Scale);
         var headerHeight = rowHeight;
-        foreach (var column in columns)
+        var widest = 0f;
+        var widths = new float[columns.Count];
+        for (var i = 0; i < widths.Length; i++)
         {
-            var size = ImGui.CalcTextSize(column);
-            columnWidth = Math.Max(columnWidth, size.X);
+            var size = ImGui.CalcTextSize(columns[i]);
+            widths[i] = Math.Max(size.X, Math.Max(minColumnWidth, ImGui.GetFontSize() * 3f));
+            widest = Math.Max(widest, widths[i]);
             headerHeight = Math.Max(headerHeight, size.Y);
         }
 
         var available = ImGui.GetContentRegionAvail();
         var count = columns.Count + (lastWidth > 0f ? 2 : 1);
-        var fits = firstWidth + lastWidth + (columnWidth * columns.Count) + (padding.X * 2f * count) <= Available;
+        var room = Available - firstWidth - lastWidth - (padding.X * 2f * count);
+        if (widest * widths.Length <= room)
+        {
+            Array.Fill(widths, widest);
+        }
+
+        var fits = widths.Sum() <= room;
         var height = headerHeight + (rows * rowHeight) + ((rows + 1) * padding.Y * 2f) + (fits ? 0f : ImGui.GetStyle().ScrollbarSize);
         var limit = available.Y * 0.55f;
         var scrolls = !fits || height > limit;
@@ -182,9 +192,9 @@ public static class Widgets
         }
 
         ImGui.TableSetupColumn("##first", ImGuiTableColumnFlags.WidthFixed, firstWidth);
-        foreach (var column in columns)
+        for (var i = 0; i < widths.Length; i++)
         {
-            ImGui.TableSetupColumn(column, fits ? ImGuiTableColumnFlags.WidthStretch : ImGuiTableColumnFlags.WidthFixed, fits ? 1f : columnWidth);
+            ImGui.TableSetupColumn(columns[i], fits ? ImGuiTableColumnFlags.WidthStretch : ImGuiTableColumnFlags.WidthFixed, widths[i]);
         }
 
         if (lastWidth > 0f)
@@ -345,7 +355,7 @@ public static class Widgets
     public static bool ThemeRow(string label = "Theme")
     {
         var before = Theme.Choice;
-        ComboRow(label, Name(before), () =>
+        ComboRow(label, ThemeName(before), () =>
         {
             foreach (var choice in Enum.GetValues<ThemeChoice>())
             {
@@ -355,16 +365,56 @@ public static class Widgets
                     continue;
                 }
 
-                if (ImGui.Selectable(Name(choice), choice == before))
+                if (ImGui.Selectable(ThemeName(choice), choice == before))
                 {
                     Theme.Choice = choice;
                 }
             }
         }, "Dalamud follows the colors you set in Dalamud itself.");
         return Theme.Choice != before;
-
-        static string Name(ThemeChoice choice) => choice == ThemeChoice.Kage && !Theme.IsKage ? "Default" : choice.ToString();
     }
+
+    public static float ThemeDotsWidth => ImGui.GetFontSize() * (Theme.IsPunish ? 2f : 3f);
+
+    public static bool ThemeDots(Func<ThemeChoice, string>? tooltip = null)
+    {
+        var before = Theme.Choice;
+        var size = new Vector2(ImGui.GetFontSize(), ImGui.GetFrameHeight() - (10f * Scale));
+        Dot(ThemeChoice.Kage, Theme.DefaultAccent);
+        if (!Theme.IsPunish)
+        {
+            Dot(ThemeChoice.Punish, Puni.Accent.Main);
+        }
+
+        Dot(ThemeChoice.Dalamud, new Vector4(0.55f, 0.75f, 1f, 1f));
+        ImGui.NewLine();
+        return Theme.Choice != before;
+
+        void Dot(ThemeChoice choice, Vector4 color)
+        {
+            if (ImGui.InvisibleButton($"##theme_{choice}", size))
+            {
+                Theme.Choice = choice;
+            }
+
+            var center = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) / 2f;
+            var drawList = ImGui.GetWindowDrawList();
+            drawList.AddCircleFilled(center, 4.5f * Scale, ToU32(color));
+            if (Theme.Choice == choice)
+            {
+                drawList.AddCircle(center, 6.5f * Scale, ToU32(Theme.Colors.Text), 0, 1.5f * Scale);
+            }
+
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip(tooltip?.Invoke(choice) ?? $"{ThemeName(choice)} theme");
+            }
+
+            ImGui.SameLine(0f, 0f);
+        }
+    }
+
+    private static string ThemeName(ThemeChoice choice) => choice == ThemeChoice.Kage && !Theme.IsKage ? "Default" : choice.ToString();
 
     public static void HelpMarker(string? text, string? disabledText = null, float offsetY = 0f)
     {

@@ -58,6 +58,8 @@ public static class Theme
 
     internal static bool IsKage => ReferenceEquals(look, Kage);
 
+    internal static Vector4 DefaultAccent => look.Colors.Accent.Main;
+
     internal static bool IsPunish => ReferenceEquals(look, Puni.Look);
 
     private static Look Current => Choice == ThemeChoice.Punish ? Puni.Look : look;

@@ -16,6 +16,8 @@ if (Widgets.ThemeRow())           // in the settings window
 }
 ```
 
+`Widgets.ThemeDots()` is the same choice as three dots, for the right end of a tab row. Reserve `Widgets.ThemeDotsWidth` for it.
+
 Always take colors from `Theme.Colors`, never from `Trio` or `Puni`, or they won't follow the choice.
 
 ## The three colors
