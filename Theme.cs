@@ -24,17 +24,36 @@ public sealed record Palette(
 public sealed record Look(
     Palette Colors, (ImGuiCol Col, Vector4 Color)[] Styles, (ImGuiStyleVar Var, float Value)[]? Vars = null, bool Quiet = false);
 
+// Saved in plugin configs, so keep the order. Default is the plugin's own look: Trio, unless it sets another one.
+public enum ThemeChoice
+{
+    Default,
+    Dalamud,
+    Punish,
+}
+
 public static class Theme
 {
     private static Look look = Trio.Default.Look;
     private static int pushedColors;
     private static int pushedVars;
 
-    public static bool UseDalamudTheme { get; set; }
+    public static ThemeChoice Choice { get; set; }
+
+    // For plugins that still save only this switch.
+    public static bool UseDalamudTheme
+    {
+        get => Choice == ThemeChoice.Dalamud;
+        set => Choice = value ? ThemeChoice.Dalamud : UseDalamudTheme ? ThemeChoice.Default : Choice;
+    }
 
     public static Palette Colors { get; private set; } = look.Colors;
 
-    internal static bool Quiet => look.Quiet && !UseDalamudTheme;
+    internal static bool Quiet => Current.Quiet && !UseDalamudTheme;
+
+    internal static bool IsPunish => ReferenceEquals(look, Puni.Look);
+
+    private static Look Current => Choice == ThemeChoice.Punish ? Puni.Look : look;
 
     // The default look with another accent.
     public static void SetAccent(Accent accent) => SetLook((Trio.Default with { Accent = accent.Main }).Look);
@@ -42,7 +61,7 @@ public static class Theme
     public static void SetLook(Look value)
     {
         look = value;
-        Colors = look.Colors;
+        Colors = Current.Colors;
     }
 
     public static void Push()
@@ -53,13 +72,14 @@ public static class Theme
             return;
         }
 
-        Colors = look.Colors;
-        foreach (var (col, color) in look.Styles)
+        var current = Current;
+        Colors = current.Colors;
+        foreach (var (col, color) in current.Styles)
         {
             ImGui.PushStyleColor(col, color);
         }
 
-        pushedColors = look.Styles.Length;
+        pushedColors = current.Styles.Length;
         PushVar(ImGuiStyleVar.WindowRounding, 8f);
         PushVar(ImGuiStyleVar.PopupRounding, 8f);
         PushVar(ImGuiStyleVar.ScrollbarRounding, 6f);
@@ -70,7 +90,7 @@ public static class Theme
         ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, ImGuiHelpers.ScaledVector2(6f, 4f));
         ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, ImGuiHelpers.ScaledVector2(7f, 5f));
         pushedVars += 3;
-        foreach (var (styleVar, value) in look.Vars ?? [])
+        foreach (var (styleVar, value) in current.Vars ?? [])
         {
             PushVar(styleVar, value);
         }

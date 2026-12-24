@@ -6,6 +6,22 @@ Theme.SetLook((Trio.Default with { Accent = myColor }).Look);
 
 A plugin gets the default look without any code. The line above keeps the base and gives it its own accent.
 
+## The three themes
+
+Every plugin lets the user choose: **Default** (the plugin's own look), **Dalamud** (the user's Dalamud colors) or **Punish** (the Puni.sh look).
+
+```csharp
+Theme.Choice = config.Theme;      // when the plugin starts; config.Theme is a ThemeChoice
+
+if (Widgets.ThemeRow())           // in the settings window
+{
+    config.Theme = Theme.Choice;
+    config.Save();
+}
+```
+
+Always take colors from `Theme.Colors`, never from `Trio` or `Puni`, or they won't follow the choice.
+
 ## The three colors
 
 | Share | Color | Hex | Where |

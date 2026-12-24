@@ -163,6 +163,29 @@ public static class Widgets
         }
     }
 
+    // Lets the user pick the theme. True when it changed: save Theme.Choice then.
+    public static bool ThemeRow(string label = "Theme")
+    {
+        var before = Theme.Choice;
+        ComboRow(label, before.ToString(), () =>
+        {
+            foreach (var choice in Enum.GetValues<ThemeChoice>())
+            {
+                // Would be the same as Default.
+                if (choice == ThemeChoice.Punish && Theme.IsPunish)
+                {
+                    continue;
+                }
+
+                if (ImGui.Selectable(choice.ToString(), choice == before))
+                {
+                    Theme.Choice = choice;
+                }
+            }
+        }, "Dalamud follows the colors you set in Dalamud itself.");
+        return Theme.Choice != before;
+    }
+
     public static void HelpMarker(string? text, string? disabledText = null)
     {
         if (text is null)
