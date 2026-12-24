@@ -34,8 +34,7 @@ public enum ThemeChoice
 
 public static class Theme
 {
-    // The same in every plugin and theme. Good is soft, so finished things don't outshine the accent.
-    public static readonly Vector4 Good = new(0x7B / 255f, 0xB5 / 255f, 0x87 / 255f, 1f);
+    // The same in every plugin and theme. There is no green for done: that is a misty grey with a tick, see Widgets.Block.
     public static readonly Vector4 Warning = new(0xF2 / 255f, 0x8E / 255f, 0x42 / 255f, 1f);
     public static readonly Vector4 Danger = new(0xF2 / 255f, 0x73 / 255f, 0x73 / 255f, 1f);
 

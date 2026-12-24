@@ -127,10 +127,7 @@ public static class Widgets
         if (value)
         {
             drawList.AddRectFilled(min, max, ToU32(hovered ? colors.Accent.Bright : colors.Accent.Main), rounding);
-            var mark = ToU32(colors.OnAccent);
-            var bend = min + new Vector2(box * 0.42f, box * 0.72f);
-            drawList.AddLine(min + new Vector2(box * 0.22f, box * 0.52f), bend, mark, 2f * Scale);
-            drawList.AddLine(bend, min + new Vector2(box * 0.78f, box * 0.28f), mark, 2f * Scale);
+            DrawTick(drawList, min, box, colors.OnAccent);
         }
         else
         {
@@ -140,6 +137,13 @@ public static class Widgets
         drawList.AddText(pos + new Vector2(box + gap, (height - ImGui.GetTextLineHeight()) / 2f), ToU32(colors.Text), label);
         HelpMarker(help);
         return clicked;
+    }
+
+    private static void DrawTick(ImDrawListPtr drawList, Vector2 min, float size, Vector4 color)
+    {
+        var bend = min + new Vector2(size * 0.42f, size * 0.72f);
+        drawList.AddLine(min + new Vector2(size * 0.22f, size * 0.52f), bend, ToU32(color), 2f * Scale);
+        drawList.AddLine(bend, min + new Vector2(size * 0.78f, size * 0.28f), ToU32(color), 2f * Scale);
     }
 
     // Reliquary's grid: one row per thing, one column per stage, each cell a Block. drawRow gets the row and its height,
@@ -205,7 +209,8 @@ public static class Widgets
     }
 
     // A clickable cell as wide as its column. No color means nothing there yet; fraction fills it from the left.
-    public static bool Block(string id, string text, float height, Vector4? color = null, float fraction = 0f, bool selected = false)
+    // Done is a misty grey with a tick in the accent, and ignores color and fraction.
+    public static bool Block(string id, string text, float height, Vector4? color = null, float fraction = 0f, bool selected = false, bool done = false)
     {
         var clicked = ImGui.InvisibleButton(id, new Vector2(Math.Max(1f, ImGui.GetContentRegionAvail().X), height));
         var min = ImGui.GetItemRectMin();
@@ -213,8 +218,9 @@ public static class Widgets
         var colors = Theme.Colors;
         var rounding = 3f * Scale;
         var drawList = ImGui.GetWindowDrawList();
-        drawList.AddRectFilled(min, max, ToU32(color is { } tint ? tint with { W = 0.18f } : colors.Panel), rounding);
-        if (fraction > 0f && color is { } full)
+        var fill = done ? colors.Text with { W = 0.2f } : color is { } tint ? tint with { W = 0.18f } : colors.Panel;
+        drawList.AddRectFilled(min, max, ToU32(fill), rounding);
+        if (!done && fraction > 0f && color is { } full)
         {
             drawList.AddRectFilled(min, max with { X = min.X + ((max.X - min.X) * Math.Min(1f, fraction)) }, ToU32(full with { W = 0.35f }), rounding);
         }
@@ -229,7 +235,18 @@ public static class Widgets
             drawList.AddRect(min, max, ToU32(colors.Accent.Bright), rounding);
         }
 
-        drawList.AddText((min + max - ImGui.CalcTextSize(text)) / 2f, ToU32(fraction > 0f ? colors.Text : color ?? colors.Muted), text);
+        var textSize = ImGui.CalcTextSize(text);
+        if (done)
+        {
+            var tick = ImGui.GetTextLineHeight();
+            var gap = text.Length > 0 ? 4f * Scale : 0f;
+            var left = (min.X + max.X - textSize.X - gap - tick) / 2f;
+            drawList.AddText(new Vector2(left, (min.Y + max.Y - textSize.Y) / 2f), ToU32(colors.Muted), text);
+            DrawTick(drawList, new Vector2(left + textSize.X + gap, (min.Y + max.Y - tick) / 2f), tick, colors.Accent.Main);
+            return clicked;
+        }
+
+        drawList.AddText((min + max - textSize) / 2f, ToU32(fraction > 0f ? colors.Text : color ?? colors.Muted), text);
         return clicked;
     }
 

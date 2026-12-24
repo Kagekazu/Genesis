@@ -36,15 +36,15 @@ Reliquary is the example to follow. What makes it feel finished is not the color
 1. **Start with the one thing only this plugin does**, and make that the window. Not a grid of cards with an icon, a title and a switch: that is what makes a window look generated.
 2. **State before settings.** Show what is going on now, then what can be changed.
 3. **Click a thing, get its details below.** One main button there.
-4. **Green is done, the accent is now, grey is not yet.** `Theme.Good`, `Theme.Warning` and `Theme.Danger` are the same in every plugin.
+4. **Misty grey with a tick is done, the accent is now, dark is not yet.** Use `done: true` on `Widgets.Block`. `Theme.Warning` and `Theme.Danger` are the same in every plugin, and only for those two things.
 
 `Widgets.BlockGrid` and `Widgets.Block` are Reliquary's grid, `Widgets.Check` is a tick box for options inside a detail panel.
 
 ## Why these colors
 
 - **The mains are almost neutral.** That is what makes it a shadow, and it lets game icons keep their own colors.
-- **Violet is the only light.** It is easy to tell from done, warning and danger, also for color-blind users. It is kept deep: a pale, glowing purple on black is the usual generated look.
-- **Green is soft**, so a grid full of finished blocks stays quiet and the current one stands out.
+- **Violet is the only light.** It is easy to tell from warning and danger, also for color-blind users. It is kept deep: a pale, glowing purple on black is the usual generated look.
+- **No green for done.** It clashes with the violet. A grid full of misty grey blocks stays quiet, so the current one stands out.
 - **A plugin is recognised by its center, not by its color.** The colors say who made it.
 
 ## Rules
