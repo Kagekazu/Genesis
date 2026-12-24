@@ -551,8 +551,9 @@ public static class Widgets
             return clicked;
         }
 
-        // An accent tint turns muddy on a surface of another hue, so selected is a neutral fill.
-        drawList.AddRectFilled(pos, pos + size, ToU32(Theme.Colors.Text with { W = selected ? 0.10f : 0.05f * hover }), 6f * Scale);
+        // An accent tint turns muddy on a surface of another hue, so selected is a neutral fill. Punish has warm greys, so there it works.
+        var selectedFill = Theme.Choice == ThemeChoice.Punish ? accent with { W = 0.18f } : Theme.Colors.Text with { W = 0.10f };
+        drawList.AddRectFilled(pos, pos + size, ToU32(selected ? selectedFill : Theme.Colors.Text with { W = 0.05f * hover }), 6f * Scale);
         return clicked;
     }
 

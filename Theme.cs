@@ -34,8 +34,8 @@ public enum ThemeChoice
 
 public static class Theme
 {
-    // The same in every plugin and theme. There is no green for done: that is a misty grey with a tick, see Widgets.Block.
-    public static readonly Vector4 Warning = new(0xF2 / 255f, 0x8E / 255f, 0x42 / 255f, 1f);
+    // The same in every plugin. There is no green for done: that is a misty grey with a tick, see Widgets.Block.
+    public static Vector4 Warning => ReferenceEquals(Current, Puni.Look) ? Puni.Warning : new(0xF2 / 255f, 0x8E / 255f, 0x42 / 255f, 1f);
     public static readonly Vector4 Danger = new(0xF2 / 255f, 0x73 / 255f, 0x73 / 255f, 1f);
 
     private static readonly Look Kage = Trio.Kage.Look;

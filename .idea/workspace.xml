@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
-  <component name="AirSandboxBuildReloadHold"><![CDATA[{}]]></component>
+  <component name="AirSandboxBuildReloadHold">{}</component>
   <component name="AirWorkflowSchedules">{}</component>
   <component name="AutoImportSettings">
     <option name="autoReloadType" value="SELECTIVE" />
@@ -12,9 +12,7 @@
     <configurations />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="26260372-e319-4bdb-9833-9a947798106f" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-    </list>
+    <list default="true" id="26260372-e319-4bdb-9833-9a947798106f" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -129,7 +127,7 @@
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "rider.solution.caches.last.open.build": "RD-263.9005.99",
-    "rider.solution.caches.last.open.time": "1798132047606"
+    "rider.solution.caches.last.open.time": "1798132805386"
   }
 }]]></component>
   <component name="TaskManager">
@@ -157,7 +155,8 @@
     <MESSAGE value="Punish" />
     <MESSAGE value="saucy theme" />
     <MESSAGE value="looks" />
-    <option name="LAST_COMMIT_MESSAGE" value="looks" />
+    <MESSAGE value="mroe style changes" />
+    <option name="LAST_COMMIT_MESSAGE" value="mroe style changes" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

@@ -4,7 +4,7 @@
 
 ## The three themes
 
-Every plugin lets the user choose: **Kage** (the default), **Dalamud** (the user's Dalamud colors) or **Punish** (the Puni.sh look). Plugins on the Puni.sh main repo start with Punish. `Theme.SetPunishLook` gives a plugin its own Punish look (Saucy keeps its purple and gold), or none with `null` (Tidy Chat, which is not on the Puni.sh repo).
+Every plugin lets the user choose: **Kage** (the default), **Dalamud** (the user's Dalamud colors) or **Punish** (the Puni.sh look: warm greys, one orange accent, as flat and quiet as Kage). Plugins on the Puni.sh main repo start with Punish. `Theme.SetPunishLook` gives a plugin its own Punish look (Saucy keeps its purple and gold), or none with `null` (Tidy Chat, which is not on the Puni.sh repo).
 
 ```csharp
 Theme.Choice = config.Theme;      // when the plugin starts; config.Theme is a ThemeChoice
@@ -38,7 +38,7 @@ Reliquary is the example to follow. What makes it feel finished is not the color
 1. **Start with the one thing only this plugin does**, and make that the window. Not a grid of cards with an icon, a title and a switch: that is what makes a window look generated.
 2. **State before settings.** Show what is going on now, then what can be changed.
 3. **Click a thing, get its details below.** One main button there.
-4. **Misty grey with a tick is done, the accent is now, dark is not yet.** Use `done: true` on `Widgets.Block`. `Theme.Warning` and `Theme.Danger` are the same in every plugin, and only for those two things.
+4. **Misty grey with a tick is done, the accent is now, dark is not yet.** Use `done: true` on `Widgets.Block`. `Theme.Warning` and `Theme.Danger` are the same in every plugin, and only for those two things. Warning is yellow in Punish, because the accent there is orange.
 
 Text follows one rule, in every plugin:
 
