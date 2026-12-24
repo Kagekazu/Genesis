@@ -1,6 +1,6 @@
 # Style
 
-**Kage** is the one palette for every plugin. A plugin gets it without any code, and does not call `Theme.SetLook` or `Theme.SetAccent`.
+**Kage** is the one palette for every plugin. The word means shadow: two near-black colors, and violet as the only light. A plugin gets it without any code, and does not call `Theme.SetLook` or `Theme.SetAccent`.
 
 ## The three themes
 
@@ -22,11 +22,11 @@ Always take colors from `Theme.Colors`, never from `Trio` or `Puni`, or they won
 
 | Share | Color | Hex | Where |
 |---|---|---|---|
-| about 60% | Base | `#090E19` | window, title bar |
-| about 30% | Surface | `#151E2E` | cards, popups, table headers |
-| about 10% or less | Accent | `#E0B255` | what is on, selected, or the one main action |
+| about 60% | Base | `#0A0A0C` | window, title bar |
+| about 30% | Surface | `#1B1B1F` | cards, popups, table headers |
+| about 10% or less | Accent | `#9E73DF` | what is on, selected, or the one main action |
 
-Text, borders, buttons and hovers are mixed from Surface and ivory in `Trio.cs`. Don't add a grey by hand: use `Theme.Colors`, or `Trio.Mix`.
+Text, borders, buttons and hovers are mixed from Surface and near-white in `Trio.cs`. Don't add a grey by hand: use `Theme.Colors`, or `Trio.Mix`.
 The shares are about visual weight, not measured pixels.
 
 ## Every plugin its own center
@@ -42,9 +42,9 @@ Reliquary is the example to follow. What makes it feel finished is not the color
 
 ## Why these colors
 
-- **Dark navy steps back, gold steps forward.** They are near opposites on the color wheel and far apart in lightness, so a little gold is enough. Gold on titles, borders and icons at once looks cheap.
-- **Gold works in the grid.** It stays clear of the green for done and of the empty blocks. Silver faded into the empty ones, teal came too close to the green.
-- **The two mains share one hue**, so window and cards belong together. Text is ivory instead of pure white, which ties it to the gold.
+- **The mains are almost neutral.** That is what makes it a shadow, and it lets game icons keep their own colors.
+- **Violet is the only light.** It is easy to tell from done, warning and danger, also for color-blind users. It is kept deep: a pale, glowing purple on black is the usual generated look.
+- **Green is soft**, so a grid full of finished blocks stays quiet and the current one stands out.
 - **A plugin is recognised by its center, not by its color.** The colors say who made it.
 
 ## Rules
@@ -62,7 +62,7 @@ Reliquary is the example to follow. What makes it feel finished is not the color
 
 ## Changing a color
 
-- Hue is the color itself, chroma how strong it is, lightness how bright. Keep both mains on nearly the same hue with low chroma, so only the accent is colorful.
+- Hue is the color itself, chroma how strong it is, lightness how bright. Keep both mains almost neutral, so only the accent is colorful.
 - Mixing happens in OKLab, where equal steps look equal. Plain RGB mixes turn muddy.
-- Check with `Trio.Contrast`: at least 4.5 for text, 3 for icons and controls. `Kage` passes everywhere.
+- Check with `Trio.Contrast`: at least 4.5 for text, 3 for icons and controls. `Kage` passes everywhere. The violet is close to the limit as text on a card, so don't make it darker.
 - Hues here are OKLCH hues: red about 25, yellow 85, green 150, blue 250, purple 290.

@@ -8,12 +8,12 @@ namespace Genesis;
 // Text, borders and controls are mixed from those, so nothing else gets picked by hand. See STYLE.md.
 public sealed record Trio(Vector4 Base, Vector4 Surface, Vector4 Accent)
 {
-    // The one palette for every plugin: midnight navy, gold and ivory.
-    public static readonly Trio Kage = new(Rgb(0x09, 0x0E, 0x19), Rgb(0x15, 0x1E, 0x2E), Rgb(0xE0, 0xB2, 0x55));
+    // The one palette for every plugin: kage means shadow, so two near-blacks and violet as the only light.
+    public static readonly Trio Kage = new(Rgb(0x0A, 0x0A, 0x0C), Rgb(0x1B, 0x1B, 0x1F), Rgb(0x9E, 0x73, 0xDF));
 
     public Look Look => Make();
 
-    // White with a hint of the accent: ivory next to gold.
+    // White with a hint of the accent.
     public Vector4 Ink => Blend(Vector4.One, Accent, 0.08f);
 
     // From 0 (all Surface) to 1 (all Ink), in steps that look even to the eye.
