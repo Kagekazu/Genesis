@@ -293,23 +293,25 @@ public static class Widgets
     public static bool ThemeRow(string label = "Theme")
     {
         var before = Theme.Choice;
-        ComboRow(label, before.ToString(), () =>
+        ComboRow(label, Name(before), () =>
         {
             foreach (var choice in Enum.GetValues<ThemeChoice>())
             {
-                // Would be the same as Default.
+                // Would be the same as the first one.
                 if (choice == ThemeChoice.Punish && Theme.IsPunish)
                 {
                     continue;
                 }
 
-                if (ImGui.Selectable(choice.ToString(), choice == before))
+                if (ImGui.Selectable(Name(choice), choice == before))
                 {
                     Theme.Choice = choice;
                 }
             }
         }, "Dalamud follows the colors you set in Dalamud itself.");
         return Theme.Choice != before;
+
+        static string Name(ThemeChoice choice) => choice == ThemeChoice.Kage && !Theme.IsKage ? "Default" : choice.ToString();
     }
 
     public static void HelpMarker(string? text, string? disabledText = null)

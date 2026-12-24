@@ -24,10 +24,10 @@ public sealed record Palette(
 public sealed record Look(
     Palette Colors, (ImGuiCol Col, Vector4 Color)[] Styles, (ImGuiStyleVar Var, float Value)[]? Vars = null, bool Quiet = false);
 
-// Saved in plugin configs, so keep the order. Default is the plugin's own look: Trio, unless it sets another one.
+// Saved in plugin configs, so keep the order.
 public enum ThemeChoice
 {
-    Default,
+    Kage,
     Dalamud,
     Punish,
 }
@@ -39,7 +39,8 @@ public static class Theme
     public static readonly Vector4 Warning = new(0xF2 / 255f, 0x8E / 255f, 0x42 / 255f, 1f);
     public static readonly Vector4 Danger = new(0xF2 / 255f, 0x73 / 255f, 0x73 / 255f, 1f);
 
-    private static Look look = Trio.Default.Look;
+    private static readonly Look Kage = Trio.Kage.Look;
+    private static Look look = Kage;
     private static int pushedColors;
     private static int pushedVars;
 
@@ -49,19 +50,21 @@ public static class Theme
     public static bool UseDalamudTheme
     {
         get => Choice == ThemeChoice.Dalamud;
-        set => Choice = value ? ThemeChoice.Dalamud : UseDalamudTheme ? ThemeChoice.Default : Choice;
+        set => Choice = value ? ThemeChoice.Dalamud : UseDalamudTheme ? ThemeChoice.Kage : Choice;
     }
 
     public static Palette Colors { get; private set; } = look.Colors;
 
     internal static bool Quiet => Current.Quiet && !UseDalamudTheme;
 
+    internal static bool IsKage => ReferenceEquals(look, Kage);
+
     internal static bool IsPunish => ReferenceEquals(look, Puni.Look);
 
     private static Look Current => Choice == ThemeChoice.Punish ? Puni.Look : look;
 
-    // The default look with another accent.
-    public static void SetAccent(Accent accent) => SetLook((Trio.Default with { Accent = accent.Main }).Look);
+    // SetAccent and SetLook replace Kage. For plugins that have not moved to it yet; new ones call neither.
+    public static void SetAccent(Accent accent) => SetLook((Trio.Kage with { Accent = accent.Main }).Look);
 
     public static void SetLook(Look value)
     {

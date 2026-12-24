@@ -8,8 +8,8 @@ namespace Genesis;
 // Text, borders and controls are mixed from those, so nothing else gets picked by hand. See STYLE.md.
 public sealed record Trio(Vector4 Base, Vector4 Surface, Vector4 Accent)
 {
-    // Midnight navy and gold, from the plugin icons.
-    public static readonly Trio Default = new(Rgb(0x09, 0x0E, 0x19), Rgb(0x15, 0x1E, 0x2E), Rgb(0xE0, 0xB2, 0x55));
+    // The one palette for every plugin: midnight navy, gold and ivory.
+    public static readonly Trio Kage = new(Rgb(0x09, 0x0E, 0x19), Rgb(0x15, 0x1E, 0x2E), Rgb(0xE0, 0xB2, 0x55));
 
     public Look Look => Make();
 

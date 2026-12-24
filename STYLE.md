@@ -1,14 +1,10 @@
 # Style
 
-```csharp
-Theme.SetLook((Trio.Default with { Accent = myColor }).Look);
-```
-
-A plugin gets the default look without any code. The line above keeps the base and gives it its own accent.
+**Kage** is the one palette for every plugin. A plugin gets it without any code, and does not call `Theme.SetLook` or `Theme.SetAccent`.
 
 ## The three themes
 
-Every plugin lets the user choose: **Default** (the plugin's own look), **Dalamud** (the user's Dalamud colors) or **Punish** (the Puni.sh look).
+Every plugin lets the user choose: **Kage** (the default), **Dalamud** (the user's Dalamud colors) or **Punish** (the Puni.sh look).
 
 ```csharp
 Theme.Choice = config.Theme;      // when the plugin starts; config.Theme is a ThemeChoice
@@ -49,7 +45,7 @@ Reliquary is the example to follow. What makes it feel finished is not the color
 - **Dark navy steps back, gold steps forward.** They are near opposites on the color wheel and far apart in lightness, so a little gold is enough. Gold on titles, borders and icons at once looks cheap.
 - **Gold works in the grid.** It stays clear of the green for done and of the empty blocks. Silver faded into the empty ones, teal came too close to the green.
 - **The two mains share one hue**, so window and cards belong together. Text is ivory instead of pure white, which ties it to the gold.
-- **Plugins keep their own character.** Saucy, Tidy Chat and BOCCHI set their own accent or look; the structure is what they share.
+- **A plugin is recognised by its center, not by its color.** The colors say who made it.
 
 ## Rules
 
@@ -68,5 +64,5 @@ Reliquary is the example to follow. What makes it feel finished is not the color
 
 - Hue is the color itself, chroma how strong it is, lightness how bright. Keep both mains on nearly the same hue with low chroma, so only the accent is colorful.
 - Mixing happens in OKLab, where equal steps look equal. Plain RGB mixes turn muddy.
-- Check with `Trio.Contrast`: at least 4.5 for text, 3 for icons and controls. `Default` passes everywhere.
+- Check with `Trio.Contrast`: at least 4.5 for text, 3 for icons and controls. `Kage` passes everywhere.
 - Hues here are OKLCH hues: red about 25, yellow 85, green 150, blue 250, purple 290.
