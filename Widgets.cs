@@ -199,12 +199,13 @@ public static class Widgets
 
         var fits = widths.Sum() <= room;
         var height = headerHeight + (rows * rowHeight) + ((rows + 1) * padding.Y * 2f) + (fits ? 0f : ImGui.GetStyle().ScrollbarSize);
-        var limit = available.Y * 0.55f;
+        // ImGui asserts while a table with a fraction in its height scrolls out of view.
+        var limit = MathF.Floor(available.Y * 0.55f);
         var scrolls = !fits || height > limit;
         var flags = ImGuiTableFlags.NoSavedSettings
             | (fits ? ImGuiTableFlags.None : ImGuiTableFlags.ScrollX | ImGuiTableFlags.SizingFixedFit)
             | (scrolls ? ImGuiTableFlags.ScrollY : ImGuiTableFlags.None);
-        using var table = ImRaii.Table($"{id}{fits}{scrolls}", count, flags, new Vector2(Available, scrolls ? Math.Min(height, limit) : 0f));
+        using var table = ImRaii.Table($"{id}{fits}{scrolls}", count, flags, new Vector2(Available, scrolls ? Math.Min(MathF.Floor(height), limit) : 0f));
         if (!table)
         {
             return;
