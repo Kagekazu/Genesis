@@ -123,7 +123,7 @@ public static class Widgets
         {
             var left = ImGui.GetCursorPosX();
             ImGui.PushTextWrapPos(left + Available);
-            ImGui.SetCursorPosX(left + indent);
+            ImGui.SetCursorPos(new Vector2(left + indent, ImGui.GetCursorPosY() - ImGui.GetStyle().ItemSpacing.Y));
             ImGui.TextColored(Theme.Colors.Muted, warning);
             ImGui.PopTextWrapPos();
         }
