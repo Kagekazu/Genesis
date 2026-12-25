@@ -525,6 +525,19 @@ public static class Widgets
         }
     }
 
+    // The name of a page, or one number that matters most.
+    public static void Title(string text, Vector4 color)
+    {
+        using var font = Theme.PushTitleFont();
+        ImGui.TextColored(color, text);
+    }
+
+    public static float TitleWidth(string text)
+    {
+        using var font = Theme.PushTitleFont();
+        return ImGui.CalcTextSize(text).X;
+    }
+
     // The heading of a group of settings, a list or numbers. A card is only for the details of what the user picked, or a warning.
     public static void Section(string title)
     {

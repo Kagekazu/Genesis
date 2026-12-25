@@ -1,6 +1,8 @@
 using System;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
+using Dalamud.Interface.ManagedFontAtlas;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
@@ -41,6 +43,7 @@ public static class Theme
     private static Look? punish = Puni.Look;
     private static int pushedColors;
     private static int pushedVars;
+    private static IFontHandle? titleFont;
 
     public static ThemeChoice Choice { get; set; }
 
@@ -75,6 +78,13 @@ public static class Theme
         punish = value;
         Colors = Current.Colors;
     }
+
+    // Call once when the plugin loads. Without it titles are drawn in the normal size. The plugin's font atlas disposes the font.
+    public static void LoadTitleFont(IUiBuilder uiBuilder) =>
+        titleFont = uiBuilder.FontAtlas.NewDelegateFontHandle(build => build.OnPreBuild(toolkit => toolkit.AddDalamudDefaultFont(-1.3f)));
+
+    // SetWindowFontScale only stretches the normal font, which makes it blurry.
+    internal static IDisposable? PushTitleFont() => titleFont?.Push();
 
     public static void Push()
     {
