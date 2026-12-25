@@ -59,7 +59,12 @@ Also shared, so don't write them again:
 | `Widgets.Tooltip` | a tooltip on the last item that wraps |
 | `Widgets.TextWrapped(text, color)` | wrapped text in a color |
 
-`Widgets.BlockGrid` and `Widgets.Block` make a grid with one row per thing and one column per stage, `Widgets.Check` is a tick box for options inside a detail panel.
+`Widgets.BlockGrid` and `Widgets.Block` make a grid with one row per thing and one column per stage, An on/off setting is one of two:
+
+| Use | For | Example |
+|---|---|---|
+| `Widgets.SwitchRow` | something the plugin then does by itself | Farm tomestones when you are short |
+| `Widgets.Check` | what is shown, how something is done, or an option inside a detail panel | Hide Physeos |
 
 ## Why these colors
 
@@ -73,12 +78,12 @@ Also shared, so don't write them again:
 1. **The accent means something.** On, selected, progress, or the main button. Not titles, borders, idle icons or decoration.
 2. **One `PrimaryButton` per screen.** Everything else is a normal button.
 3. **Depth is a lighter shade**, not a shadow or a glow. No gradients.
-4. **Cards are for details, not for layout.** Never a card in a card. A list or grid needs no card.
+4. **A card is only for the details of what was clicked, or for a warning.** Settings, lists and numbers get a `Widgets.Section`: a title with a line. Never a card in a card, and not several under each other: one card with sections in it.
 5. **Hierarchy comes from `Text` and `Muted`** first. Explanations are muted, values are not.
 6. **Red is only for danger**, and never the only sign: the label says what happens.
-7. **Rounding follows size:** window 10, card 8, popup 6, control 5. Pills only for chips and switches.
+7. **One shape: the block.** Corners are 2 everywhere, in every theme. Only the switch and the theme dots are round. No pills around text, no icon in a tile. `Widgets.Chip` is for a status on its own; in a row of a list the status is plain text. A theme only changes colors.
 8. **Spacing in steps of 4**, more between groups than inside them.
-9. **One icon set** (FontAwesome), only where it helps find something. No emoji.
+9. **One icon set** (FontAwesome), only where it does a job: a menu that folds to icons, a tile, an icon button. Not in front of every row. No emoji.
 10. **Write what it does.** "Skip cutscenes", not "Enhance your experience". Sentence case.
 
 ## Changing a color

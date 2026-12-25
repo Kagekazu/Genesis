@@ -83,9 +83,7 @@ public static class Puni
             (ImGuiCol.TextSelectedBg, Accent.Main with { W = 0.35f }),
             (ImGuiCol.DragDropTarget, Accent.Bright),
             (ImGuiCol.ModalWindowDimBg, Dark with { W = 0.60f }),
-        ],
-        [(ImGuiStyleVar.FrameBorderSize, 0f)],
-        Quiet: true);
+        ]);
 
     private static Vector4 Rgb(byte r, byte g, byte b) => new(r / 255f, g / 255f, b / 255f, 1f);
 }

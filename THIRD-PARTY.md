@@ -28,7 +28,7 @@ SOFTWARE.
 ```
 
 ## WrathCombo
-The easing and the card shadow in `Widgets.cs` come from https://github.com/PunishXIV/WrathCombo.
+The easing in `Widgets.cs` come from https://github.com/PunishXIV/WrathCombo.
 
 ```
 BSD 3-Clause License

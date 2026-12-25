@@ -9,7 +9,7 @@ using Dalamud.Interface.Utility.Raii;
 
 namespace Genesis;
 
-// Settings rows come from Ocelot; the easing and the card shadow from WrathCombo. See THIRD-PARTY.md.
+// Settings rows come from Ocelot, the easing from WrathCombo. See THIRD-PARTY.md.
 public static class Widgets
 {
     private static readonly Dictionary<uint, float> Eased = [];
@@ -19,6 +19,8 @@ public static class Widgets
     private static float Scale => ImGuiHelpers.GlobalScale;
 
     private static Vector2 SwitchSize => new Vector2(34f, 20f) * Scale;
+
+    private static float Rounding => 2f * Scale;
 
     public static float Available => ImGui.GetContentRegionAvail().X - Inset;
 
@@ -124,7 +126,7 @@ public static class Widgets
         var drawList = ImGui.GetWindowDrawList();
         var min = pos + new Vector2(0f, (height - box) / 2f);
         var max = min + new Vector2(box);
-        var rounding = 2f * Scale;
+        var rounding = Rounding;
         if (value)
         {
             drawList.AddRectFilled(min, max, ToU32(hovered ? colors.Accent.Bright : colors.Accent.Main), rounding);
@@ -238,7 +240,7 @@ public static class Widgets
         var min = ImGui.GetItemRectMin();
         var max = ImGui.GetItemRectMax();
         var colors = Theme.Colors;
-        var rounding = 3f * Scale;
+        var rounding = Rounding;
         var drawList = ImGui.GetWindowDrawList();
         var fill = done ? colors.Text with { W = 0.2f } : color is { } tint ? tint with { W = 0.18f } : colors.Panel;
         drawList.AddRectFilled(min, max, ToU32(fill), rounding);
@@ -492,17 +494,38 @@ public static class Widgets
         DrawTooltip(enabled ? text : disabledText ?? text);
     }
 
+    // The heading of a group of settings, a list or numbers. A card is only for the details of what the user picked, or a warning.
+    public static void Section(string title)
+    {
+        ImGui.Dummy(new Vector2(0f, 6f * Scale));
+        DrawTitle(title, Theme.Colors.Accent.Heading, ImGui.GetCursorScreenPos().X + Available);
+    }
+
+    private static void DrawTitle(string title, Vector4 color, float right)
+    {
+        ImGui.TextColored(color, title);
+        var min = ImGui.GetItemRectMin();
+        var max = ImGui.GetItemRectMax();
+        var start = new Vector2(max.X + (10f * Scale), MathF.Round(min.Y + (ImGui.GetTextLineHeight() / 2f)));
+        if (start.X < right)
+        {
+            ImGui.GetWindowDrawList().AddLine(start, start with { X = right }, ToU32(Theme.Colors.Muted with { W = 0.35f }));
+        }
+
+        ImGui.Spacing();
+    }
+
     public static void Bar(float fraction, float width, Vector4 color)
     {
-        var size = new Vector2(width, 4f * Scale);
+        var size = new Vector2(width, MathF.Round(3f * Scale));
         var pos = ImGui.GetCursorScreenPos();
         ImGui.Dummy(size);
+        pos = new Vector2(MathF.Round(pos.X), MathF.Round(pos.Y));
         var drawList = ImGui.GetWindowDrawList();
-        drawList.AddRectFilled(pos, pos + size, ToU32(Theme.Colors.Track), size.Y / 2f);
+        drawList.AddRectFilled(pos, pos + size, ToU32(Theme.Colors.Track));
         if (fraction > 0f)
         {
-            var filled = Math.Max(size.Y, width * Math.Min(fraction, 1f));
-            drawList.AddRectFilled(pos, pos + size with { X = filled }, ToU32(color), size.Y / 2f);
+            drawList.AddRectFilled(pos, pos + size with { X = Math.Max(size.Y, width * Math.Min(fraction, 1f)) }, ToU32(color));
         }
     }
 
@@ -517,9 +540,6 @@ public static class Widgets
     {
         var colors = Theme.Colors;
         var drawList = ImGui.GetWindowDrawList();
-        var idle = Theme.Quiet ? colors.Control : colors.Accent.Main with { W = 0.14f };
-        var idleGlyph = Theme.Quiet ? colors.Text : colors.Accent.Bright;
-        drawList.AddRectFilled(pos, pos + new Vector2(size), ToU32(Vector4.Lerp(idle, colors.Accent.Main, active)), size / 4f);
         var glyph = icon.ToIconString();
         using (ImRaii.PushFont(UiBuilder.IconFont))
         {
@@ -527,7 +547,7 @@ public static class Widgets
             var glyphSize = ImGui.CalcTextSize(glyph) * (fontSize / ImGui.GetFontSize());
             drawList.AddText(
                 UiBuilder.IconFont, fontSize, pos + ((new Vector2(size) - glyphSize) / 2f),
-                ToU32(Vector4.Lerp(idleGlyph, colors.OnAccent, active)), glyph);
+                ToU32(Vector4.Lerp(colors.Muted, colors.Accent.Main, active)), glyph);
         }
     }
 
@@ -572,17 +592,18 @@ public static class Widgets
         return ImGui.Button(label);
     }
 
-    public static float ChipWidth(string text) => ImGui.CalcTextSize(text).X + (18f * Scale);
+    public static float ChipWidth(string text) => ImGui.CalcTextSize(text).X + (13f * Scale);
 
     public static void Chip(string text, Vector4 color)
     {
-        var padding = ImGuiHelpers.ScaledVector2(9f, 2f);
         var pos = ImGui.GetCursorScreenPos();
-        var size = ImGui.CalcTextSize(text) + (padding * 2f);
-        ImGui.Dummy(size);
+        var line = ImGui.GetTextLineHeight();
+        ImGui.Dummy(new Vector2(ChipWidth(text), line + (4f * Scale)));
+        var block = MathF.Round(7f * Scale);
+        var min = new Vector2(MathF.Round(pos.X), MathF.Round(pos.Y + (2f * Scale) + ((line - block) / 2f)));
         var drawList = ImGui.GetWindowDrawList();
-        drawList.AddRectFilled(pos, pos + size, ToU32(color with { W = 0.16f }), size.Y / 2f);
-        drawList.AddText(pos + padding, ToU32(color), text);
+        drawList.AddRectFilled(min, min + new Vector2(block), ToU32(color));
+        drawList.AddText(pos + new Vector2(13f * Scale, 2f * Scale), ToU32(color), text);
     }
 
     // Draws only the row; the caller puts its content on top and sets the cursor back.
@@ -594,15 +615,9 @@ public static class Widgets
         var hover = Ease(id, ImGui.IsItemHovered());
         var accent = Theme.Colors.Accent.Main;
         var drawList = ImGui.GetWindowDrawList();
-        if (!Theme.Quiet)
-        {
-            drawList.AddRectFilled(pos, pos + size, ToU32(accent with { W = selected ? 0.18f : 0.08f * hover }), 6f * Scale);
-            return clicked;
-        }
-
-        // An accent tint turns muddy on a surface of another hue, so selected is a neutral fill. Punish has warm greys, so there it works.
-        var selectedFill = Theme.Choice == ThemeChoice.Punish ? accent with { W = 0.18f } : Theme.Colors.Text with { W = 0.10f };
-        drawList.AddRectFilled(pos, pos + size, ToU32(selected ? selectedFill : Theme.Colors.Text with { W = 0.05f * hover }), 6f * Scale);
+        // An accent tint turns muddy on Kage's cool near-black, so there selected is a neutral fill.
+        var selectedFill = Theme.Choice == ThemeChoice.Kage ? Theme.Colors.Text with { W = 0.10f } : accent with { W = 0.18f };
+        drawList.AddRectFilled(pos, pos + size, ToU32(selected ? selectedFill : Theme.Colors.Text with { W = 0.05f * hover }), Rounding);
         return clicked;
     }
 
@@ -790,8 +805,7 @@ public static class Widgets
             ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + width - (padding * 2f));
             if (title is not null)
             {
-                ImGui.TextColored(highlighted ? Theme.Colors.Accent.Bright : Theme.Colors.Accent.Heading, title);
-                ImGui.Spacing();
+                DrawTitle(title, highlighted ? Theme.Colors.Accent.Bright : Theme.Colors.Accent.Heading, min.X + width - padding);
             }
         }
 
@@ -804,19 +818,12 @@ public static class Widgets
             var max = min + new Vector2(width, Math.Max(Height, minHeight));
             var drawList = ImGui.GetWindowDrawList();
             drawList.ChannelsSetCurrent(0);
-            var rounding = 8f * Scale;
-            if (!Theme.UseDalamudTheme && !Theme.Quiet)
+            drawList.AddRectFilled(min, max, ToU32(Theme.Colors.Panel), Rounding);
+            if (highlighted)
             {
-                for (var layer = 5; layer >= 1; layer--)
-                {
-                    var spread = new Vector2(1.5f * Scale * layer);
-                    var drop = new Vector2(0f, 3f * Scale);
-                    drawList.AddRectFilled(min + drop - spread, max + drop + spread, ToU32(new Vector4(0f, 0f, 0f, 0.04f)), rounding + spread.X);
-                }
+                drawList.AddRect(min, max, ToU32(Theme.Colors.Accent.Main), Rounding);
             }
 
-            drawList.AddRectFilled(min, max, ToU32(Theme.Colors.Panel), rounding);
-            drawList.AddRect(min, max, ToU32(highlighted ? Theme.Colors.Accent.Bright : Theme.Colors.PanelBorder), rounding);
             drawList.ChannelsMerge();
             ImGui.SetCursorScreenPos(new Vector2(min.X, max.Y));
             ImGui.Dummy(new Vector2(width, 5f * Scale));

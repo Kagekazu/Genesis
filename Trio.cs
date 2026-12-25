@@ -94,17 +94,7 @@ public sealed record Trio(Vector4 Base, Vector4 Surface, Vector4 Accent)
                 (ImGuiCol.DragDropTarget, Accent),
                 (ImGuiCol.NavHighlight, Accent),
                 (ImGuiCol.ModalWindowDimBg, Base with { W = 0.65f }),
-            ],
-            [
-                (ImGuiStyleVar.WindowRounding, 10f),
-                (ImGuiStyleVar.PopupRounding, 6f),
-                (ImGuiStyleVar.FrameRounding, 5f),
-                (ImGuiStyleVar.GrabRounding, 3f),
-                (ImGuiStyleVar.ScrollbarSize, 10f),
-                (ImGuiStyleVar.WindowBorderSize, 1f),
-                (ImGuiStyleVar.FrameBorderSize, 0f),
-            ],
-            Quiet: true);
+            ]);
     }
 
     // OKLab instead of RGB: https://bottosson.github.io/posts/oklab/

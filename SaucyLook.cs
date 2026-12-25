@@ -72,16 +72,6 @@ public static class SaucyLook
                 (ImGuiCol.TabActive, purple),
                 (ImGuiCol.TabUnfocused, panel),
                 (ImGuiCol.TabUnfocusedActive, control),
-            ],
-            [
-                (ImGuiStyleVar.ChildRounding, 8f),
-                (ImGuiStyleVar.FrameRounding, 5f),
-                (ImGuiStyleVar.PopupRounding, 6f),
-                (ImGuiStyleVar.ScrollbarRounding, 8f),
-                (ImGuiStyleVar.ScrollbarSize, 10f),
-                (ImGuiStyleVar.GrabRounding, 5f),
-                (ImGuiStyleVar.TabRounding, 5f),
-                (ImGuiStyleVar.WindowBorderSize, 1f),
             ]);
     }
 

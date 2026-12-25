@@ -20,9 +20,7 @@ public sealed record Palette(
     Accent Accent, Vector4 OnAccent, Vector4 Text, Vector4 Muted, Vector4 Panel, Vector4 PanelBorder,
     Vector4 Control, Vector4 ControlHover, Vector4 ControlActive, Vector4 Track);
 
-// Quiet keeps the accent for what is on, selected or the main action: no card shadows, no tinted hovers or idle icons.
-public sealed record Look(
-    Palette Colors, (ImGuiCol Col, Vector4 Color)[] Styles, (ImGuiStyleVar Var, float Value)[]? Vars = null, bool Quiet = false);
+public sealed record Look(Palette Colors, (ImGuiCol Col, Vector4 Color)[] Styles);
 
 // Saved in plugin configs, so keep the order.
 public enum ThemeChoice
@@ -55,8 +53,6 @@ public static class Theme
 
     public static Palette Colors { get; private set; } = look.Colors;
 
-    internal static bool Quiet => Current.Quiet && !UseDalamudTheme;
-
     internal static bool IsKage => ReferenceEquals(look, Kage);
 
     internal static Vector4 DefaultAccent => look.Colors.Accent.Main;
@@ -82,6 +78,19 @@ public static class Theme
 
     public static void Push()
     {
+        PushVar(ImGuiStyleVar.WindowRounding, 2f);
+        PushVar(ImGuiStyleVar.ChildRounding, 2f);
+        PushVar(ImGuiStyleVar.PopupRounding, 2f);
+        PushVar(ImGuiStyleVar.FrameRounding, 2f);
+        PushVar(ImGuiStyleVar.GrabRounding, 1f);
+        PushVar(ImGuiStyleVar.ScrollbarRounding, 0f);
+        PushVar(ImGuiStyleVar.TabRounding, 0f);
+        PushVar(ImGuiStyleVar.ScrollbarSize, 8f);
+        PushVar(ImGuiStyleVar.WindowBorderSize, 1f);
+        PushVar(ImGuiStyleVar.FrameBorderSize, 0f);
+        ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, ImGuiHelpers.ScaledVector2(6f, 4f));
+        ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, ImGuiHelpers.ScaledVector2(7f, 5f));
+        pushedVars += 2;
         if (UseDalamudTheme)
         {
             Colors = FromDalamud();
@@ -96,20 +105,6 @@ public static class Theme
         }
 
         pushedColors = current.Styles.Length;
-        PushVar(ImGuiStyleVar.WindowRounding, 8f);
-        PushVar(ImGuiStyleVar.PopupRounding, 8f);
-        PushVar(ImGuiStyleVar.ScrollbarRounding, 6f);
-        PushVar(ImGuiStyleVar.FrameRounding, 4f);
-        PushVar(ImGuiStyleVar.GrabRounding, 4f);
-        PushVar(ImGuiStyleVar.TabRounding, 4f);
-        ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 1f);
-        ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, ImGuiHelpers.ScaledVector2(6f, 4f));
-        ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, ImGuiHelpers.ScaledVector2(7f, 5f));
-        pushedVars += 3;
-        foreach (var (styleVar, value) in current.Vars ?? [])
-        {
-            PushVar(styleVar, value);
-        }
     }
 
     // Pops what Push really pushed: the Dalamud theme switch can be clicked between the two.
