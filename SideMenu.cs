@@ -10,7 +10,7 @@ using Dalamud.Interface.Utility.Raii;
 
 namespace Genesis;
 
-public sealed record MenuPage(string Group, string Id, string Label, FontAwesomeIcon Icon);
+public sealed record MenuPage(string Group, string Id, string Label, FontAwesomeIcon Icon, bool Active = false);
 
 // TooNarrow is the tooltip of the search icon in a window too narrow for the labels. Without it that icon is left out.
 public sealed record MenuTexts(string Title, string Search, string NoResults, string Collapse, string Expand, string? TooNarrow = null);
@@ -57,7 +57,11 @@ public sealed class SideMenu(string id)
         {
             if (menu)
             {
-                DrawTitle(texts.Title, logo, iconsOnly);
+                if (logo is not null || texts.Title.Length > 0)
+                {
+                    DrawTitle(texts.Title, logo, iconsOnly);
+                }
+
                 if (search)
                 {
                     DrawSearch(texts, iconsOnly, narrow);
@@ -74,7 +78,7 @@ public sealed class SideMenu(string id)
 
                 if (!narrow && Row(
                         "##collapse", Collapsed ? FontAwesomeIcon.AngleDoubleRight : FontAwesomeIcon.AngleDoubleLeft,
-                        Collapsed ? texts.Expand : texts.Collapse, false, iconsOnly))
+                        Collapsed ? texts.Expand : texts.Collapse, false, iconsOnly, RowHeight))
                 {
                     Collapsed = !Collapsed;
                 }
@@ -103,7 +107,7 @@ public sealed class SideMenu(string id)
         }
 
         var tooltip = narrow ? texts.TooNarrow : texts.Search;
-        if (tooltip is not null && Row("##search", FontAwesomeIcon.Search, tooltip, false, true) && !narrow)
+        if (tooltip is not null && Row("##search", FontAwesomeIcon.Search, tooltip, false, true, RowHeight) && !narrow)
         {
             Collapsed = false;
             focusSearch = true;
@@ -119,14 +123,11 @@ public sealed class SideMenu(string id)
         }
 
         using var spacing = ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, ImGui.GetStyle().ItemSpacing with { Y = 2f * Scale });
+        var shown = pages.Where(page => hits is null || hits.ContainsKey(page.Id)).ToArray();
+        var rowHeight = FittingRowHeight(shown, iconsOnly);
         var group = string.Empty;
-        foreach (var page in pages)
+        foreach (var page in shown)
         {
-            if (hits is not null && !hits.ContainsKey(page.Id))
-            {
-                continue;
-            }
-
             if (page.Group != group)
             {
                 group = page.Group;
@@ -141,17 +142,28 @@ public sealed class SideMenu(string id)
                 }
             }
 
-            if (Row(page.Id, page.Icon, page.Label, page.Id == selected, iconsOnly, hits?[page.Id].ToString()))
+            if (Row(page.Id, page.Icon, page.Label, page.Id == selected, iconsOnly, rowHeight, hits?[page.Id].ToString(), page.Active))
             {
                 selected = page.Id;
             }
         }
     }
 
-    private static bool Row(string id, FontAwesomeIcon icon, string label, bool selected, bool iconsOnly, string? badge = null)
+    private static float FittingRowHeight(IReadOnlyCollection<MenuPage> pages, bool iconsOnly)
+    {
+        var line = ImGui.GetTextLineHeight();
+        var gap = ImGui.GetStyle().ItemSpacing.Y;
+        var groups = pages.Select(page => page.Group).Where(group => group.Length > 0).Distinct().Count();
+        var headers = groups * ((4f * Scale) + (iconsOnly ? 1f : line) + (gap * 2f));
+        var fit = ((ImGui.GetContentRegionAvail().Y + gap - headers) / Math.Max(1, pages.Count)) - gap;
+        return Math.Clamp(MathF.Floor(fit), line, RowHeight);
+    }
+
+    private static bool Row(
+        string id, FontAwesomeIcon icon, string label, bool selected, bool iconsOnly, float height, string? badge = null, bool active = false)
     {
         var pos = ImGui.GetCursorScreenPos();
-        var size = new Vector2(ImGui.GetContentRegionAvail().X, RowHeight);
+        var size = new Vector2(ImGui.GetContentRegionAvail().X, height);
         var clicked = Widgets.ListRow(id, size.Y, selected);
         var hovered = ImGui.IsItemHovered();
         var color = ImGui.GetColorU32(selected ? Theme.Colors.Accent.Main : hovered ? Theme.Colors.Text : Theme.Colors.Muted);
@@ -159,8 +171,8 @@ public sealed class SideMenu(string id)
         var glyph = icon.ToIconString();
         using (ImRaii.PushFont(UiBuilder.IconFont))
         {
-            var box = new Vector2(iconsOnly ? size.X : size.Y, size.Y);
-            drawList.AddText(pos + ((box - ImGui.CalcTextSize(glyph)) / 2f), color, glyph);
+            var box = new Vector2(iconsOnly ? size.X : RowHeight, size.Y);
+            drawList.AddText(pos + ((box - ImGui.CalcTextSize(glyph)) / 2f), active ? ImGui.GetColorU32(Theme.Colors.Accent.Main) : color, glyph);
         }
 
         if (iconsOnly)
@@ -174,7 +186,7 @@ public sealed class SideMenu(string id)
         }
 
         var top = pos.Y + ((size.Y - ImGui.GetTextLineHeight()) / 2f);
-        drawList.AddText(new Vector2(pos.X + size.Y + (4f * Scale), top), color, label);
+        drawList.AddText(new Vector2(pos.X + RowHeight + (4f * Scale), top), color, label);
         if (badge is not null)
         {
             drawList.AddText(

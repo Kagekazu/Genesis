@@ -13,10 +13,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="26260372-e319-4bdb-9833-9a947798106f" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/SideMenu.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Theme.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Theme.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Widgets.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Widgets.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/SideMenu.cs" beforeDir="false" afterPath="$PROJECT_DIR$/SideMenu.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -132,7 +129,7 @@
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "rider.solution.caches.last.open.build": "RD-263.9005.99",
-    "rider.solution.caches.last.open.time": "1798205885098"
+    "rider.solution.caches.last.open.time": "1798228588638"
   }
 }]]></component>
   <component name="TaskManager">
@@ -163,7 +160,8 @@
     <MESSAGE value="more widgets" />
     <MESSAGE value="widgets" />
     <MESSAGE value="workspace" />
-    <option name="LAST_COMMIT_MESSAGE" value="workspace" />
+    <MESSAGE value="genesis" />
+    <option name="LAST_COMMIT_MESSAGE" value="genesis" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
