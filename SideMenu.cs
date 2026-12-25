@@ -22,6 +22,8 @@ public sealed class SideMenu(string id)
 
     public bool Collapsed;
 
+    public float NarrowWidth = 560f;
+
     private bool focusSearch;
 
     private static float Scale => ImGuiHelpers.GlobalScale;
@@ -41,7 +43,7 @@ public sealed class SideMenu(string id)
             selected = pages[0].Id;
         }
 
-        var narrow = ImGui.GetContentRegionAvail().X < 560f * Scale;
+        var narrow = ImGui.GetContentRegionAvail().X < NarrowWidth * Scale;
         var iconsOnly = Collapsed || narrow;
         if (iconsOnly)
         {
