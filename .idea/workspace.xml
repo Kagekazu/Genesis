@@ -12,7 +12,9 @@
     <configurations />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="26260372-e319-4bdb-9833-9a947798106f" name="Changes" comment="" />
+    <list default="true" id="26260372-e319-4bdb-9833-9a947798106f" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -127,7 +129,7 @@
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "rider.solution.caches.last.open.build": "RD-263.9005.99",
-    "rider.solution.caches.last.open.time": "1798132805386"
+    "rider.solution.caches.last.open.time": "1798205885098"
   }
 }]]></component>
   <component name="TaskManager">
@@ -151,12 +153,14 @@
     <MESSAGE value="ignore" />
     <MESSAGE value="widgets" />
     <MESSAGE value="workspace" />
-    <MESSAGE value="more widgets" />
     <MESSAGE value="Punish" />
     <MESSAGE value="saucy theme" />
     <MESSAGE value="looks" />
     <MESSAGE value="mroe style changes" />
-    <option name="LAST_COMMIT_MESSAGE" value="mroe style changes" />
+    <MESSAGE value="things" />
+    <MESSAGE value="grey push" />
+    <MESSAGE value="more widgets" />
+    <option name="LAST_COMMIT_MESSAGE" value="more widgets" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
