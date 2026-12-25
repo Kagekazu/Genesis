@@ -111,20 +111,42 @@ public static class Widgets
     }
 
     // A tick box with its label. For an option inside something; use SwitchRow for a setting on its own.
-    public static bool Check(string label, ref bool value, string? help = null)
+    public static bool Check(string label, ref bool value, string? help = null) => TickBox(label, ref value, help, -1f);
+
+    // The same on its own line, where a long label wraps.
+    public static bool CheckRow(string label, ref bool value, string? help = null, string? warning = null, string? disabledHelp = null)
+    {
+        var indent = 26f * Scale;
+        var helpWidth = help is null ? 0f : ImGui.GetFontSize() + ImGui.GetStyle().ItemInnerSpacing.X;
+        var clicked = TickBox(label, ref value, help, Math.Max(60f * Scale, Available - helpWidth - indent), disabledHelp);
+        if (warning is not null)
+        {
+            var left = ImGui.GetCursorPosX();
+            ImGui.PushTextWrapPos(left + Available);
+            ImGui.SetCursorPosX(left + indent);
+            ImGui.TextColored(Theme.Colors.Muted, warning);
+            ImGui.PopTextWrapPos();
+        }
+
+        return clicked;
+    }
+
+    private static bool TickBox(string label, ref bool value, string? help, float wrapWidth, string? disabledHelp = null)
     {
         using var id = ImRaii.PushId(label);
         var box = 18f * Scale;
         var gap = 8f * Scale;
-        var height = Math.Max(24f * Scale, ImGui.GetTextLineHeight());
+        var textSize = ImGui.CalcTextSize(label, false, wrapWidth);
+        var textTop = Math.Max(0f, ((24f * Scale) - ImGui.GetTextLineHeight()) / 2f);
+        var height = textSize.Y + (textTop * 2f);
         var pos = ImGui.GetCursorScreenPos();
-        var clicked = ImGui.InvisibleButton("##check", new Vector2(box + gap + ImGui.CalcTextSize(label).X, height));
+        var clicked = ImGui.InvisibleButton("##check", new Vector2(box + gap + textSize.X, height));
         var hovered = ImGui.IsItemHovered();
         value ^= clicked;
 
         var colors = Theme.Colors;
         var drawList = ImGui.GetWindowDrawList();
-        var min = pos + new Vector2(0f, (height - box) / 2f);
+        var min = pos + new Vector2(0f, textTop + ((ImGui.GetTextLineHeight() - box) / 2f));
         var max = min + new Vector2(box);
         var rounding = Rounding;
         if (value)
@@ -137,8 +159,8 @@ public static class Widgets
             drawList.AddRect(min, max, ToU32(hovered ? colors.Text : colors.Muted), rounding);
         }
 
-        drawList.AddText(pos + new Vector2(box + gap, (height - ImGui.GetTextLineHeight()) / 2f), ToU32(colors.Text), label);
-        HelpMarker(help, offsetY: (height - ImGui.GetTextLineHeight()) / 2f);
+        drawList.AddText(ImGui.GetFont(), ImGui.GetFontSize(), pos + new Vector2(box + gap, textTop), ToU32(colors.Text), label, Math.Max(0f, wrapWidth));
+        HelpMarker(help, disabledHelp, textTop);
         return clicked;
     }
 
@@ -476,8 +498,6 @@ public static class Widgets
             return;
         }
 
-        var enabled = ImGui.IsItemHovered();
-        var hovered = ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled);
         ImGui.SameLine(0f, ImGui.GetStyle().ItemInnerSpacing.X);
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() + offsetY);
         using (ImRaii.PushFont(UiBuilder.IconFont))
@@ -485,13 +505,10 @@ public static class Widgets
             ImGui.TextColored(Theme.Colors.Muted, FontAwesomeIcon.QuestionCircle.ToIconString());
         }
 
-        enabled |= ImGui.IsItemHovered();
-        if (!hovered && !ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+        if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
         {
-            return;
+            DrawTooltip(ImGui.IsItemHovered() ? text : disabledText ?? text);
         }
-
-        DrawTooltip(enabled ? text : disabledText ?? text);
     }
 
     // The heading of a group of settings, a list or numbers. A card is only for the details of what the user picked, or a warning.
@@ -499,6 +516,42 @@ public static class Widgets
     {
         ImGui.Dummy(new Vector2(0f, 6f * Scale));
         DrawTitle(title, Theme.Colors.Accent.Heading, ImGui.GetCursorScreenPos().X + Available);
+    }
+
+    // A Section that folds, for what is rarely needed. Returns true while it is open. The part after ## is only the id, as in ImGui.
+    public static bool FoldSection(string title, bool openAtFirst = false)
+    {
+        ImGui.Dummy(new Vector2(0f, 6f * Scale));
+        var id = ImGui.GetID(title);
+        var storage = ImGui.GetStateStorage();
+        var open = storage.GetBool(id, openAtFirst);
+        var pos = ImGui.GetCursorScreenPos();
+        var right = pos.X + Available;
+        var line = ImGui.GetTextLineHeight();
+        if (ImGui.InvisibleButton(title, new Vector2(Math.Max(1f, Available), line)))
+        {
+            open = !open;
+            storage.SetBool(id, open);
+        }
+
+        var color = ImGui.IsItemHovered() ? Theme.Colors.Accent.Main : Theme.Colors.Accent.Heading;
+        var center = pos + new Vector2(5f * Scale, line / 2f);
+        var across = 4f * Scale;
+        var along = 3f * Scale;
+        var drawList = ImGui.GetWindowDrawList();
+        if (open)
+        {
+            drawList.AddTriangleFilled(center + new Vector2(-across, -along), center + new Vector2(across, -along), center + new Vector2(0f, along), ToU32(color));
+        }
+        else
+        {
+            drawList.AddTriangleFilled(center + new Vector2(-along, -across), center + new Vector2(along, 0f), center + new Vector2(-along, across), ToU32(color));
+        }
+
+        ImGui.SetCursorScreenPos(pos + new Vector2(16f * Scale, 0f));
+        var idStart = title.IndexOf("##", StringComparison.Ordinal);
+        DrawTitle(idStart < 0 ? title : title[..idStart], color, right);
+        return open;
     }
 
     private static void DrawTitle(string title, Vector4 color, float right)

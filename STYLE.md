@@ -59,12 +59,16 @@ Also shared, so don't write them again:
 | `Widgets.Tooltip` | a tooltip on the last item that wraps |
 | `Widgets.TextWrapped(text, color)` | wrapped text in a color |
 
-`Widgets.BlockGrid` and `Widgets.Block` make a grid with one row per thing and one column per stage, An on/off setting is one of two:
+`Widgets.BlockGrid` and `Widgets.Block` make a grid with one row per thing and one column per stage.
+
+An on/off setting is one of two:
 
 | Use | For | Example |
 |---|---|---|
 | `Widgets.SwitchRow` | something the plugin then does by itself | Farm tomestones when you are short |
-| `Widgets.Check` | what is shown, how something is done, or an option inside a detail panel | Hide Physeos |
+| `Widgets.CheckRow` | what is shown, or how something is done | Hide Physeos |
+
+`Widgets.Check` is the same tick box for options next to each other.
 
 ## Why these colors
 
@@ -78,7 +82,7 @@ Also shared, so don't write them again:
 1. **The accent means something.** On, selected, progress, or the main button. Not titles, borders, idle icons or decoration.
 2. **One `PrimaryButton` per screen.** Everything else is a normal button.
 3. **Depth is a lighter shade**, not a shadow or a glow. No gradients.
-4. **A card is only for the details of what was clicked, or for a warning.** Settings, lists and numbers get a `Widgets.Section`: a title with a line. Never a card in a card, and not several under each other: one card with sections in it.
+4. **A card is only for the details of what was clicked, or for a warning.** Settings, lists and numbers get a `Widgets.Section`: a title with a line. What is rarely needed goes in a `Widgets.FoldSection`, not under a `CollapsingHeader`. Never a card in a card, and not several under each other: one card with sections in it.
 5. **Hierarchy comes from `Text` and `Muted`** first. Explanations are muted, values are not.
 6. **Red is only for danger**, and never the only sign: the label says what happens.
 7. **One shape: the block.** Corners are 2 everywhere, in every theme. Only the switch and the theme dots are round. No pills around text, no icon in a tile. `Widgets.Chip` is for a status on its own; in a row of a list the status is plain text. A theme only changes colors.
