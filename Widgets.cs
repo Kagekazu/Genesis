@@ -131,7 +131,10 @@ public static class Widgets
         return clicked;
     }
 
-    private static bool TickBox(string label, ref bool value, string? help, float wrapWidth, string? disabledHelp = null)
+    // One of a few choices, of which only one can be on. True when clicked.
+    public static bool Radio(string label, bool selected, string? help = null) => TickBox(label, ref selected, help, -1f, round: true);
+
+    private static bool TickBox(string label, ref bool value, string? help, float wrapWidth, string? disabledHelp = null, bool round = false)
     {
         using var id = ImRaii.PushId(label);
         var box = 18f * Scale;
@@ -149,7 +152,17 @@ public static class Widgets
         var min = pos + new Vector2(0f, textTop + ((ImGui.GetTextLineHeight() - box) / 2f));
         var max = min + new Vector2(box);
         var rounding = Rounding;
-        if (value)
+        if (round)
+        {
+            var center = min + new Vector2(box / 2f);
+            var ring = value ? colors.Accent.Main : colors.Muted;
+            drawList.AddCircle(center, (box / 2f) - (0.5f * Scale), ToU32(hovered ? colors.Text : ring));
+            if (value)
+            {
+                drawList.AddCircleFilled(center, box * 0.28f, ToU32(colors.Accent.Main));
+            }
+        }
+        else if (value)
         {
             drawList.AddRectFilled(min, max, ToU32(hovered ? colors.Accent.Bright : colors.Accent.Main), rounding);
             DrawTick(drawList, min, box, colors.OnAccent);
